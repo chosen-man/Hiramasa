@@ -112,7 +112,6 @@ public final class NewMacActivity extends Activity {
             android.os.Process.killProcess(android.os.Process.myPid());
             return;
         }
-        Machines.runningFile(this).delete(); // of a Mac that was killed: this process, the only one for Macs, runs none
         series = Catalog.load(this);
         ramMb = Machines.defaultRamMb(this);
         nameValue = uniqueName();

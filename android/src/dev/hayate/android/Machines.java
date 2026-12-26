@@ -427,12 +427,17 @@ final class Machines {
     // ---- The running Mac (the session runs in its own process, ":vm") ----
 
     static boolean vmAlive(Context c) {
+        return vmPid(c) != 0;
+    }
+
+    /** The session process, or 0. */
+    private static int vmPid(Context c) {
         android.app.ActivityManager am = c.getSystemService(android.app.ActivityManager.class);
         List<android.app.ActivityManager.RunningAppProcessInfo> ps = am.getRunningAppProcesses();
         if (ps != null)
             for (android.app.ActivityManager.RunningAppProcessInfo p : ps)
-                if (p.processName.endsWith(":vm")) return true;
-        return false;
+                if (p.processName.endsWith(":vm")) return p.pid;
+        return 0;
     }
 
     /** Ends the Macs' process when nothing runs in it (a Mac that has stopped leaves it): same app, same user. */
@@ -444,15 +449,18 @@ final class Machines {
                 if (p.processName.endsWith(":vm")) android.os.Process.killProcess(p.pid);
     }
 
+    /** The running Mac's folder, then the process it runs in: Android may end that one without a word, and the file stays. */
     static File runningFile(Context c) {
         return new File(c.getFilesDir(), "running");
     }
 
     /** The folder of the Mac the session process runs, or null when none runs. */
     static File running(Context c) {
-        if (!vmAlive(c) || installingFile(c).exists()) return null;
+        int vm = vmPid(c);
+        if (vm == 0 || installingFile(c).exists()) return null;
         try {
-            return new File(new String(Files.readAllBytes(runningFile(c).toPath()), StandardCharsets.UTF_8).trim());
+            List<String> l = Files.readAllLines(runningFile(c).toPath(), StandardCharsets.UTF_8);
+            return l.size() == 2 && l.get(1).equals(String.valueOf(vm)) ? new File(l.get(0)) : null;
         } catch (Exception e) {
             return null;
         }

@@ -479,7 +479,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         String gpu = in.getStringExtra("gpu");
         String gpuLib = gpu == null ? new File(getApplicationInfo().nativeLibraryDir, "libreims_vgpu.so").getAbsolutePath() : ("none".equals(gpu) ? "" : gpu);
         try {
-            Files.write(Machines.runningFile(this).toPath(), mac.dir.getAbsolutePath().getBytes(StandardCharsets.UTF_8));
+            Files.write(Machines.runningFile(this).toPath(), (mac.dir.getAbsolutePath() + '\n' + android.os.Process.myPid()).getBytes(StandardCharsets.UTF_8));
             Files.write(new File(getFilesDir(), "screen").toPath(), (macW + "x" + macH).getBytes(StandardCharsets.UTF_8));
         } catch (Exception ignored) {
         }
