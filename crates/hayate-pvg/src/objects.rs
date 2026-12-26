@@ -844,6 +844,11 @@ pub struct SurfacePlane {
     pub height: u64,
 }
 
+/// About what a texture's memory takes: 8 bytes a texel, its smaller levels not counted.
+fn estimate(t: &Texture) -> u64 {
+    t.width() as u64 * t.height() as u64 * t.depth().max(1) as u64 * t.array_length().max(1) as u64 * 8
+}
+
 #[derive(Default)]
 pub struct Stats {
     pub functions: u64,
@@ -852,6 +857,8 @@ pub struct Stats {
     pub compute: u64,
     pub buffers: u64,
     pub textures: u64,
+    /// What textures with memory of their own took so far, an estimate (8 bytes a texel): see `Worker::take`.
+    pub texture_bytes: u64,
     pub surfaces: u64,
     pub failed: u64,
     /// Guest page tables that changed under a mapped object.
@@ -1580,7 +1587,7 @@ impl Objects {
     /// What the live objects hold, for the periodic stats: heaps and their bytes, textures and an
     /// estimate of theirs (8 bytes a texel), and the heap textures' kept images.
     pub fn memory(&self) -> String {
-        let (mut heaps, mut heap_bytes, mut textures, mut texels) = (0u64, 0u64, 0u64, 0u64);
+        let (mut heaps, mut heap_bytes, mut textures, mut bytes) = (0u64, 0u64, 0u64, 0u64);
         for o in self.tasks.values().flat_map(|t| t.values()) {
             match &o.made {
                 Made::Heap(h) => {
@@ -1589,7 +1596,7 @@ impl Objects {
                 }
                 Made::Texture(t) => {
                     textures += 1;
-                    texels += t.width() as u64 * t.height() as u64 * t.depth().max(1) as u64 * t.array_length().max(1) as u64;
+                    bytes += estimate(t);
                 }
                 _ => {}
             }
@@ -1598,7 +1605,7 @@ impl Objects {
         let kept_bytes: u64 = self.heap_images.values().flat_map(|v| v.iter().map(|e| e.2)).sum();
         format!(
             "{heaps} heaps ({} MB), {textures} textures (~{} MB), {kept} heap images kept ({} MB) over {} heaps",
-            heap_bytes >> 20, (texels * 8) >> 20, kept_bytes >> 20, self.heap_images.len()
+            heap_bytes >> 20, bytes >> 20, kept_bytes >> 20, self.heap_images.len()
         )
     }
 
@@ -1697,6 +1704,7 @@ impl Objects {
         t.resource_options = ResourceOptions::private();
         t.usage = t.usage.union(TextureUsage::SHADER_READ);
         let tex = self.device.new_texture(&t).map_err(|e| format!("texture {:?} {}x{}: {e}", t.pixel_format, t.width, t.height))?;
+        self.stats.texture_bytes += estimate(&tex);
         o.made = Made::Texture(tex);
         o.guest_backed = true;
         self.stats.textures += 1;
@@ -1770,6 +1778,7 @@ impl Objects {
                             image.clone()
                         } else {
                             let image = self.device.new_texture(&t).map_err(|e| format!("texture {:?}: {e}", t.pixel_format))?;
+                            self.stats.texture_bytes += estimate(&image);
                             let size = self.device.heap_texture_size_and_align(&t).map_or(t.width * t.height * 8, |s| s.size);
                             let images = self.heap_images.entry((task, buffer)).or_default();
                             images.retain(|(at, _, _, _)| *at != offset);
@@ -1783,7 +1792,9 @@ impl Objects {
                     None => {
                         t.resource_options = ResourceOptions::private();
                         t.usage = t.usage.union(TextureUsage::SHADER_READ).union(TextureUsage::SHADER_WRITE);
-                        self.device.new_texture(&t).map_err(|e| format!("texture {:?}: {e}", t.pixel_format))?
+                        let made = self.device.new_texture(&t).map_err(|e| format!("texture {:?}: {e}", t.pixel_format))?;
+                        self.stats.texture_bytes += estimate(&made);
+                        made
                     }
                 }
             }

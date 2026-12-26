@@ -455,6 +455,17 @@ impl Worker {
                 // At most 8 in flight: the oldest is waited for past that.
                 let over = self.pending.len().saturating_sub(8);
                 self.give_back(over);
+                // Nor more than 512 MB of new textures: macOS makes full-screen ones for every blurred
+                // layer of every frame, and each keeps its memory until the execs that used it are done.
+                // With a slow GPU that alone came to 1.5 GB, and Android ends an app for that.
+                let made = self.replay.objects.stats.texture_bytes;
+                static MOST: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+                if let Some(f) = self.pending.iter().find_map(|(w, _, _)| if let Work::Exec(f) = w { Some(f) } else { None }) {
+                    MOST.fetch_max(made - f.made, Ordering::Relaxed);
+                }
+                while self.pending.iter().any(|(w, _, _)| matches!(w, Work::Exec(f) if made - f.made > 512 << 20)) {
+                    self.give_back(1);
+                }
                 let c = &self.replay.counts;
                 if c.execs % 2000 == 0 {
                     // Where the time of the last 2000 execs went, in ms (and MB hashed).
@@ -502,7 +513,7 @@ impl Worker {
                         c.execs, c.passes, c.draws, c.dispatches, c.kernel_out_bytes >> 20, c.failed_calls, s.functions, s.render, s.tile, s.compute, s.buffers, s.textures, s.surfaces, s.failed, s.remaps, s.revived,
                         self.replay.objects.live().0, self.replay.objects.live().1, self.screen.frames, self.screen.width, self.screen.height, self.lite.pointer()
                     ));
-                    log(&format!("live: {}", self.replay.objects.memory()));
+                    log(&format!("live: {}; most new textures while execs were in flight {} MB", self.replay.objects.memory(), MOST.swap(0, Ordering::Relaxed) >> 20));
                 }
             }
             0x25 if args.len() >= 2 => self.replay.objects.release(args[0], args[1]),

@@ -310,6 +310,8 @@ pub struct InFlight {
     used_surfaces: Vec<u64>,
     used_buffers: Vec<u32>,
     dumped: bool,
+    /// `Stats::texture_bytes` when it was committed.
+    pub made: u64,
 }
 
 impl InFlight {
@@ -994,7 +996,7 @@ impl Replay {
         let used_buffers = std::mem::take(&mut self.synced_buffers);
         let out_ranges = std::mem::take(&mut self.blit_ranges);
         let out_kernel = std::mem::take(&mut self.kernel_outs);
-        Some(InFlight { cb, target: std::mem::take(&mut self.first_target), exec: self.counts.execs, draws: self.counts.draws - self.at_start.0, passes: self.counts.passes - self.at_start.1, task, out_objects, out_surfaces, out_buffers, out_ranges, out_kernel, used_surfaces: synced_surfaces, used_buffers, dumped: self.dump.is_some() })
+        Some(InFlight { cb, target: std::mem::take(&mut self.first_target), exec: self.counts.execs, draws: self.counts.draws - self.at_start.0, passes: self.counts.passes - self.at_start.1, task, out_objects, out_surfaces, out_buffers, out_ranges, out_kernel, used_surfaces: synced_surfaces, used_buffers, dumped: self.dump.is_some(), made: self.objects.stats.texture_bytes })
     }
 
     /// Writes what the GPU holds of an object back to its guest pages (the guest's synchronize).
