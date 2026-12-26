@@ -38,10 +38,10 @@ final class LogShare {
                 dir.mkdirs();
                 File[] old = dir.listFiles();
                 if (old != null) for (File f : old) f.delete();
-                try (FileOutputStream out = new FileOutputStream(new File(dir, "hamachi-report.txt"))) {
+                try (FileOutputStream out = new FileOutputStream(new File(dir, "hiramasa-report.txt"))) {
                     out.write(report.getBytes(StandardCharsets.UTF_8));
                 }
-                uris.add(LogProvider.uri("hamachi-report.txt"));
+                uris.add(LogProvider.uri("hiramasa-report.txt"));
                 for (String n : names) {
                     File src = new File(app.getFilesDir(), n);
                     if (src.length() > 0 && copyTail(src, new File(dir, n))) uris.add(LogProvider.uri(n));
@@ -99,7 +99,7 @@ final class LogShare {
         ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
         ActivityManager am = (ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
         if (am != null) am.getMemoryInfo(mi);
-        s.append("Hamachi-emu ").append(version).append('\n');
+        s.append("Hiramasa ").append(version).append('\n');
         s.append("Phone: ").append(Build.MANUFACTURER).append(' ').append(Build.MODEL).append(" (").append(Build.DEVICE).append(")\n");
         if (Build.VERSION.SDK_INT >= 31) s.append("Chip: ").append(Build.SOC_MANUFACTURER).append(' ').append(Build.SOC_MODEL).append('\n');
         s.append("Android ").append(Build.VERSION.RELEASE).append(" (SDK ").append(Build.VERSION.SDK_INT).append(")\n");

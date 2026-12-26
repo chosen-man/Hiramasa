@@ -3,7 +3,6 @@ package dev.hayate.android;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
-import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -12,9 +11,9 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-/** About Hamachi: its version and who makes it, the restore images kept, source and licenses (the look is in Settings). */
+/** About Hiramasa: its version and who makes it, the restore images kept, source and licenses (the look is in Settings). */
 public final class AboutActivity extends Activity {
-    private static final String REPO = "https://github.com/ushiushim0/Hamachi-emu";
+    private static final String REPO = "https://github.com/ushiushim0/Hiramasa";
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -22,26 +21,28 @@ public final class AboutActivity extends Activity {
         Ui.Page page = new Ui.Page(this, getString(R.string.about_title), null, true);
         LinearLayout col = page.column;
 
-        // The app: icon, name, version.
+        // The app: its icon, its name and version.
         LinearLayout head = new LinearLayout(this);
-        head.setOrientation(LinearLayout.VERTICAL);
-        head.setGravity(Gravity.CENTER_HORIZONTAL);
-        head.setPadding(0, Ui.dp(this, 18), 0, Ui.dp(this, 6));
+        head.setBackground(Ui.round(Ui.SURFACE, Ui.CARD));
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        head.setPadding(Ui.dp(this, 16), Ui.dp(this, 16), Ui.dp(this, 16), Ui.dp(this, 16));
         ImageView icon = new ImageView(this);
-        icon.setImageResource(R.mipmap.ic_launcher);
-        head.addView(icon, new LinearLayout.LayoutParams(Ui.dp(this, 88), Ui.dp(this, 88)));
-        TextView name = Ui.text(this, getString(R.string.app_name), 26, Ui.TEXT);
-        name.setTypeface(Typeface.DEFAULT_BOLD);
-        name.setPadding(0, Ui.dp(this, 10), 0, 0);
-        name.setGravity(Gravity.CENTER);
-        head.addView(name);
-        TextView version = Ui.tnum(Ui.text(this, getString(R.string.about_version, versionName()), 14, Ui.DIM));
-        version.setGravity(Gravity.CENTER);
-        head.addView(version);
-        TextView tag = Ui.text(this, getString(R.string.about_tagline), 14, Ui.DIM);
-        tag.setGravity(Gravity.CENTER);
-        tag.setPadding(Ui.dp(this, 12), Ui.dp(this, 10), Ui.dp(this, 12), 0);
-        head.addView(tag);
+        icon.setBackground(Ui.round(getColor(R.color.icon_background), Ui.CARD));
+        icon.setClipToOutline(true);
+        // As the launcher shows it: the middle two thirds of the picture.
+        icon.setImageDrawable(new android.graphics.drawable.InsetDrawable(getDrawable(R.drawable.ic_launcher_foreground), -0.25f));
+        icon.setScaleType(ImageView.ScaleType.FIT_XY);
+        head.addView(icon, new LinearLayout.LayoutParams(Ui.dp(this, 64), Ui.dp(this, 64)));
+        LinearLayout words = new LinearLayout(this);
+        words.setOrientation(LinearLayout.VERTICAL);
+        words.setPadding(Ui.dp(this, 16), 0, 0, 0);
+        TextView name = Ui.text(this, getString(R.string.app_name), 22, Ui.TEXT);
+        name.setTypeface(Ui.heavy());
+        words.addView(name);
+        words.addView(Ui.tnum(Ui.text(this, getString(R.string.about_version, versionName()), 14, Ui.DIM)));
+        words.addView(Ui.text(this, getString(R.string.about_tagline), 14, Ui.DIM));
+        head.addView(words, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        Ui.spacer(col, 8);
         col.addView(head, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         RestoreImages.addSection(this, col);
@@ -58,11 +59,11 @@ public final class AboutActivity extends Activity {
         // For a problem report: what this phone offers the engine, with the logs.
         LinearLayout check = Ui.card(this);
         Ui.addRow(check, Ui.iconRow(this, 0, getString(R.string.about_diagnose), null, Ui.TEXT, true, v -> diagnose()));
-        TextView note = Ui.text(this, getString(R.string.about_diagnose_note), 12, Ui.DIM);
+        TextView note = Ui.text(this, getString(R.string.about_diagnose_note), 14, Ui.DIM);
         note.setPadding(0, 0, 0, Ui.dp(this, 12));
         check.addView(note);
         LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        cp.topMargin = Ui.dp(this, 12);
+        cp.topMargin = Ui.dp(this, 16);
         col.addView(check, cp);
 
         col.addView(Ui.heading(this, getString(R.string.about_section_parts)));
@@ -70,7 +71,8 @@ public final class AboutActivity extends Activity {
         Ui.addRow(parts, link(R.string.about_engine, "https://github.com/ushiushim0/hamachi-engine/tree/hamachi"));
         Ui.addRow(parts, link(R.string.about_gpu, "https://github.com/ushiushim0/metal2vulkan/tree/hamachi"));
         Ui.addRow(parts, link(R.string.about_license, REPO + "/blob/main/LICENSE"));
-        Ui.addRow(parts, link(R.string.about_notices, REPO + "/blob/main/THIRD_PARTY_NOTICES.md"));
+        Ui.addRow(parts, Ui.iconRow(this, 0, getString(R.string.about_notices), null, Ui.TEXT, true,
+            v -> startActivity(new Intent(this, LicensesActivity.class))));
         col.addView(parts);
 
         // Debug builds: adb can run the check without the share sheet (am start ... --ez debug_diagnose true).
@@ -80,8 +82,8 @@ public final class AboutActivity extends Activity {
             diagnose();
         }
 
-        TextView legal = Ui.text(this, getString(R.string.about_legal), 12, Ui.FAINT);
-        legal.setPadding(Ui.dp(this, 6), Ui.dp(this, 18), Ui.dp(this, 6), 0);
+        TextView legal = Ui.text(this, getString(R.string.about_legal), 12, Ui.DIM);
+        legal.setPadding(Ui.dp(this, 16), Ui.dp(this, 16), Ui.dp(this, 16), 0);
         col.addView(legal);
     }
 
@@ -114,7 +116,7 @@ public final class AboutActivity extends Activity {
                 if (isFinishing() || isDestroyed() || !shareAfter) return;
                 LogShare.share(this, "diagnostics.txt", "install.log", "hayate-err.log", "hayate-serial.log");
             });
-        }, "hamachi-diagnose").start();
+        }, "hiramasa-diagnose").start();
     }
 
     private LinearLayout link(int title, String url) {

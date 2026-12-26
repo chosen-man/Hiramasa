@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Hamachi-emu</string>
+    <string name="app_name">Hiramasa</string>
 
     <!-- Home screen -->
     <string name="home_subtitle">Virtual Mac on %1$s</string>
@@ -53,7 +53,7 @@
     <string name="settings_gpu_manage">Manage external GPU drivers (Turnip / Custom)</string>
     <string name="settings_gpu_system_default">System Default</string>
     <string name="settings_gpu_detected">Detected GPU: %1$s (Vulkan %2$s)</string>
-    <string name="settings_gpu_note">Custom Vulkan drivers (e.g. Mesa Turnip via AdrenoTools) can improve compatibility or performance on Qualcomm Adreno GPUs. If a custom driver fails to initialize, Hamachi-emu safely falls back to System Default.</string>
+    <string name="settings_gpu_note">Custom Vulkan drivers (e.g. Mesa Turnip via AdrenoTools) can improve compatibility or performance on Qualcomm Adreno GPUs. If a custom driver fails to initialize, Hiramasa safely falls back to System Default.</string>
 
     <!-- GPU Driver Manager Activity -->
     <string name="gpu_title">GPU Drivers</string>
@@ -161,7 +161,7 @@
     <string name="images_delete_title">Delete the restore image of %1$s?</string>
     <string name="images_delete_message">This frees %1$s. Your Macs are not affected. Installing this version again downloads it again.</string>
     <string name="images_busy">A Mac is being installed. Try again when it is done.</string>
-    <string name="new_note">The disk only takes what macOS writes (about 20 GB after installing). Installing takes about an hour; keep Hamachi-emu open and the phone charging.</string>
+    <string name="new_note">The disk only takes what macOS writes (about 20 GB after installing). Installing takes about an hour; keep Hiramasa open and the phone charging.</string>
     <string name="new_install">Install</string>
     <string name="new_no_space_title">Not enough space</string>
     <string name="new_no_space">Installing %1$s needs about %2$s free; this phone has %3$s.</string>
@@ -170,7 +170,7 @@
     <string name="inst_title">Installing</string>
     <string name="inst_subtitle">%1$s on %2$s</string>
     <string name="inst_starting">Starting…</string>
-    <string name="inst_keep_open">Keep Hamachi-emu open. The screen stays on while it works.</string>
+    <string name="inst_keep_open">Keep Hiramasa open. The screen stays on while it works.</string>
     <string name="inst_rom">Getting the boot ROM</string>
     <string name="inst_rom_detail">AVPBooter, from Apple</string>
     <string name="inst_preparing">Preparing the Mac</string>
@@ -203,11 +203,11 @@
     <string name="err_stopped">The Mac stopped during the restore.</string>
     <string name="err_share_log">Tap “Share the install log” below and send it to the developer (GitHub issue or Reddit): it says why.</string>
     <string name="home_install_stopped">The last install stopped unexpectedly</string>
-    <string name="home_install_stopped_body">Hamachi-emu closed while it was installing macOS. The install log says why: please share it with the developer.</string>
+    <string name="home_install_stopped_body">Hiramasa closed while it was installing macOS. The install log says why: please share it with the developer.</string>
     <string name="home_install_stopped_dismiss">Dismiss</string>
-    <string name="exit_low_memory">Android stopped Hamachi-emu to free memory (it was using %1$d MB). Try a smaller memory size for the Mac, or close other apps.</string>
-    <string name="exit_crashed">Hamachi-emu crashed (signal %1$d).</string>
-    <string name="exit_crashed_app">Hamachi-emu crashed.</string>
+    <string name="exit_low_memory">Android stopped Hiramasa to free memory (it was using %1$d MB). Try a smaller memory size for the Mac, or close other apps.</string>
+    <string name="exit_crashed">Hiramasa crashed (signal %1$d).</string>
+    <string name="exit_crashed_app">Hiramasa crashed.</string>
     <string name="service_installing_title">Installing macOS on %1$s</string>
     <string name="mem_legend">Green up to %1$s · yellow up to %2$s · red up to %3$s (this phone: %4$d GB)</string>
     <string name="mem_safe">Safe: leaves Android and the GPU enough memory.</string>
@@ -246,9 +246,9 @@
     <string name="mem_fixed_note">Fixed at %1$s on this %2$d GB device to leave enough memory for Android and the GPU.</string>
     <string name="logs_share">Share logs</string>
     <string name="logs_share_install">Share the install log</string>
-    <string name="logs_subject">Hamachi-emu logs</string>
+    <string name="logs_subject">Hiramasa logs</string>
     <string name="logs_none">No logs to share yet.</string>
-    <string name="about_title">About Hamachi-emu</string>
+    <string name="about_title">About Hiramasa</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_tagline">macOS on ARM64 Android phones and tablets</string>
     <string name="about_section_look">Look</string>
@@ -256,12 +256,12 @@
     <string name="about_theme_system">System</string>
     <string name="about_theme_dark">Dark</string>
     <string name="about_theme_light">Light</string>
-    <string name="about_section_info">Hamachi-emu</string>
+    <string name="about_section_info">Hiramasa</string>
     <string name="about_developer">Developer</string>
     <string name="about_source">Source code (GitHub)</string>
     <string name="about_report">Report a problem</string>
     <string name="about_diagnose">Check this phone</string>
-    <string name="about_diagnose_note">Tests the CPU, memory and storage the way Hamachi-emu uses them, then shares the result with the logs. Useful in a problem report.</string>
+    <string name="about_diagnose_note">Tests the CPU, memory and storage the way Hiramasa uses them, then shares the result with the logs. Useful in a problem report.</string>
     <string name="about_diagnose_running">Checking this phone…</string>
     <string name="about_releases">Releases</string>
     <string name="about_section_parts">Parts and licenses</string>
@@ -269,10 +269,10 @@
     <string name="about_gpu">GPU: metal2vulkan</string>
     <string name="about_license">License: GPL-3.0-or-later</string>
     <string name="about_notices">Third-party notices</string>
-    <string name="about_legal">Hamachi-emu is not affiliated with or endorsed by Apple. Apple, Mac and macOS are trademarks of Apple Inc. Apple\'s license for macOS allows virtualization only on Apple-branded hardware; you are responsible for following it.</string>
-    <string name="home_about">About Hamachi-emu</string>
+    <string name="about_legal">Hiramasa is not affiliated with or endorsed by Apple. Apple, Mac and macOS are trademarks of Apple Inc. Apple\'s license for macOS allows virtualization only on Apple-branded hardware; you are responsible for following it.</string>
+    <string name="home_about">About Hiramasa</string>
     <string name="settings_storage_memory">Use storage as memory</string>
-    <string name="settings_storage_memory_note">Keeps the Mac\'s memory in a file on the phone\'s storage. Android is less likely to close Hamachi-emu when memory runs short, but the Mac is slower and more is written to storage. Takes effect at the next start.</string>
+    <string name="settings_storage_memory_note">Keeps the Mac\'s memory in a file on the phone\'s storage. Android is less likely to close Hiramasa when memory runs short, but the Mac is slower and more is written to storage. Takes effect at the next start.</string>
     <string name="settings_title">Settings</string>
     <string name="settings_section_hud">Performance overlay</string>
     <string name="settings_hud">Show overlay</string>
@@ -300,7 +300,7 @@
     <string name="resume_refused">Could not resume. The Mac started normally instead.</string>
     <string name="home_suspended_badge">Suspended</string>
     <string name="home_resume">Resume</string>
-    <string name="home_suspended_updated">Hamachi-emu was updated after this Mac was suspended. If it cannot resume, it will start normally and unsaved work will be lost.</string>
+    <string name="home_suspended_updated">Hiramasa was updated after this Mac was suspended. If it cannot resume, it will start normally and unsaved work will be lost.</string>
     <string name="settings_discard_suspended">Discard suspended state</string>
     <string name="dialog_discard_suspended_title">Discard suspended state?</string>
     <string name="dialog_discard_suspended_message">The Mac will start normally next time. Unsaved work in macOS will be lost.</string>

@@ -73,19 +73,19 @@ final class SessionMenu {
 
         LinearLayout panel = new LinearLayout(a);
         panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setBackground(Ui.round((Ui.PAGE & 0x00ffffff) | 0xeb000000, 24));
-        panel.setPadding(Ui.dp(a, 16), Ui.dp(a, 14), Ui.dp(a, 16), Ui.dp(a, 12));
+        panel.setBackground(Ui.round((Ui.PAGE & 0x00ffffff) | 0xf2000000, Ui.SHEET));
+        panel.setPadding(Ui.dp(a, 8), 0, Ui.dp(a, 8), Ui.dp(a, 8));
         panel.setClickable(true);
         panel.setElevation(Ui.dp(a, 12));
 
-        TextView title = Ui.text(a, name, 17, Ui.TEXT);
-        title.setTypeface(Typeface.DEFAULT_BOLD);
-        title.setLetterSpacing(-0.01f);
+        TextView title = Ui.text(a, name, 21, Ui.TEXT);
+        title.setTypeface(Ui.heavy());
+        title.setLetterSpacing(-0.02f);
+        title.setPadding(Ui.dp(a, 12), Ui.dp(a, 20), Ui.dp(a, 12), 0);
         panel.addView(title);
 
-        status = Ui.tnum(Ui.text(a, a.getString(running ? R.string.menu_running : R.string.menu_stopped), 12.5f, running ? Ui.GOOD : Ui.DIM));
-        status.setTypeface(Ui.medium());
-        status.setPadding(0, Ui.dp(a, 2), 0, 0);
+        status = Ui.tnum(Ui.text(a, a.getString(running ? R.string.menu_running : R.string.menu_stopped), 14, Ui.DIM));
+        status.setPadding(Ui.dp(a, 12), 0, Ui.dp(a, 12), Ui.dp(a, 16));
         panel.addView(status);
 
         int touchIcon = touchMode == Machines.TOUCH_TRACKPAD ? R.drawable.ic_trackpad
@@ -93,7 +93,6 @@ final class SessionMenu {
         String touchLabel = a.getString(Machines.touchLabelRes(touchMode));
 
         LinearLayout tiles = new LinearLayout(a);
-        tiles.setPadding(0, Ui.dp(a, 12), 0, 0);
         tiles.addView(tile(R.drawable.ic_keyboard, a.getString(R.string.menu_keyboard), Ui.TEXT, v -> {
             hide();
             act.keyboard();
@@ -102,14 +101,14 @@ final class SessionMenu {
             hide();
             act.keyBar();
         }), tileParams(true));
-        tiles.addView(tile(touchIcon, touchLabel, touchMode == Machines.TOUCH_NATIVE ? Ui.ACCENT : Ui.TEXT, v -> {
+        tiles.addView(tile(touchIcon, touchLabel, Ui.TEXT, v -> {
             hide();
             act.touchMode();
         }), tileParams(true));
         panel.addView(tiles);
 
         LinearLayout tiles2 = new LinearLayout(a);
-        tiles2.setPadding(0, Ui.dp(a, 4), 0, Ui.dp(a, 12));
+        tiles2.setPadding(0, Ui.dp(a, 4), 0, 0);
         View fit = tile(R.drawable.ic_fit_screen, a.getString(R.string.menu_fit_screen), Ui.TEXT, v -> {
             if (!canFit) {
                 android.widget.Toast.makeText(a, R.string.menu_fit_fixed, android.widget.Toast.LENGTH_LONG).show();
@@ -131,7 +130,7 @@ final class SessionMenu {
         panel.addView(tiles2);
 
         if (running) {
-            Ui.spacer(panel, 12);
+            Ui.spacer(panel, 4);
             LinearLayout rows = Ui.card(a);
             LinearLayout suspend = Ui.iconRow(a, R.drawable.ic_suspend, "", null, Ui.TEXT, false, v -> {
                 hide();
@@ -188,11 +187,11 @@ final class SessionMenu {
         LinearLayout t = new LinearLayout(a);
         t.setOrientation(LinearLayout.VERTICAL);
         t.setGravity(Gravity.CENTER);
-        t.setPadding(Ui.dp(a, 6), Ui.dp(a, 13), Ui.dp(a, 6), Ui.dp(a, 11));
-        t.setBackground(Ui.rippleFlat(Ui.SURFACE, Ui.RIPPLE_LIGHT));
-        ImageView iv = Ui.icon(a, iconRes, 21, iconTint);
+        t.setPadding(Ui.dp(a, 6), Ui.dp(a, 18), Ui.dp(a, 6), Ui.dp(a, 15));
+        t.setBackground(Ui.rippleRound(Ui.SURFACE, Ui.RIPPLE, Ui.CARD));
+        ImageView iv = Ui.icon(a, iconRes, 24, iconTint);
         t.addView(iv);
-        TextView l = Ui.text(a, label, 11.5f, Ui.DIM);
+        TextView l = Ui.text(a, label, 12, Ui.DIM);
         l.setTypeface(Ui.medium());
         l.setGravity(Gravity.CENTER);
         l.setSingleLine(true);

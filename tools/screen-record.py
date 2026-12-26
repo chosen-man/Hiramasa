@@ -1,5 +1,5 @@
 """Records the phone's screen on the PC, over the USB cable: the phone only encodes (its video hardware), and nothing is
-written to its storage, so a Mac running in Hamachi keeps its frame rate. No sound. Needs adb and Python 3, nothing else.
+written to its storage, so a Mac running in Hiramasa keeps its frame rate. No sound. Needs adb and Python 3, nothing else.
 
   python tools/screen-record.py [-o file.mp4] [--mbps 40] [--seconds 0]
 
@@ -226,14 +226,14 @@ def pieces(pipe):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('-o', '--out', help='the file (default: Videos/Hamachi/<date>.mp4)')
+    p.add_argument('-o', '--out', help='the file (default: Videos/Hiramasa/<date>.mp4)')
     p.add_argument('--mbps', type=int, default=40, help='the picture data, megabits a second (default 40)')
     p.add_argument('--seconds', type=int, default=0, help='stop by itself after so long')
     p.add_argument('--arrivals', help='for checking this tool: the raw arrival times go here')
     a = p.parse_args()
     adb = find_adb()
     ident, hz = display(adb)
-    out = pathlib.Path(a.out) if a.out else pathlib.Path.home() / 'Videos' / 'Hamachi' / time.strftime('hamachi-%Y%m%d-%H%M%S.mp4')
+    out = pathlib.Path(a.out) if a.out else pathlib.Path.home() / 'Videos' / 'Hiramasa' / time.strftime('hiramasa-%Y%m%d-%H%M%S.mp4')
     out.parent.mkdir(parents=True, exist_ok=True)
     cmd = 'screenrecord %s--bit-rate %dM --time-limit 0 --output-format=h264 -' % ('--display-id %s ' % ident if ident else '', a.mbps)
     # Its own process group: Ctrl+C here must not cut adb off before the phone's last pictures are through.

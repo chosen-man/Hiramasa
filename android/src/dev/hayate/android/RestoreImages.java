@@ -90,8 +90,8 @@ final class RestoreImages {
         card.removeAllViews();
         List<Image> images = all(a);
         for (Image i : images) Ui.addRow(card, row(a, card, i));
-        TextView note = Ui.text(a, a.getString(images.isEmpty() ? R.string.images_none : R.string.images_note), 12, Ui.DIM);
-        note.setPadding(0, Ui.dp(a, images.isEmpty() ? 14 : 2), 0, Ui.dp(a, 12));
+        TextView note = Ui.text(a, a.getString(images.isEmpty() ? R.string.images_none : R.string.images_note), 14, Ui.DIM);
+        note.setPadding(0, Ui.dp(a, images.isEmpty() ? 16 : 4), 0, Ui.dp(a, 16));
         card.addView(note);
     }
 
@@ -102,9 +102,9 @@ final class RestoreImages {
         row.setPadding(0, Ui.dp(a, 10), 0, Ui.dp(a, 10));
         LinearLayout texts = new LinearLayout(a);
         texts.setOrientation(LinearLayout.VERTICAL);
-        texts.addView(Ui.text(a, i.name, 15, Ui.TEXT));
+        texts.addView(Ui.text(a, i.name, 16, Ui.TEXT));
         String size = Ui.bytes(i.file.length());
-        texts.addView(Ui.text(a, i.part ? a.getString(R.string.images_unfinished, size) : size, 13, Ui.DIM));
+        texts.addView(Ui.text(a, i.part ? a.getString(R.string.images_unfinished, size) : size, 14, Ui.DIM));
         row.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         TextView delete = Ui.pill(a, a.getString(R.string.dialog_delete), false, v -> confirm(a, card, i));
         delete.setTextColor(Ui.BAD);

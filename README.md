@@ -1,8 +1,8 @@
-<p align="center"><img src="docs/images/hamachi-icon.svg" width="128" alt="Hamachi-emu icon"></p>
+<p align="center"><img src="docs/images/hamachi-icon.svg" width="128" alt="Hiramasa icon"></p>
 
-# Hamachi-emu 🍣
+# Hiramasa 🍣
 
-Hamachi-emu runs real Apple silicon macOS on an Android phone or tablet. You install it from inside the app, straight from Apple's servers, and it runs with GPU acceleration: Safari, YouTube, Maps and the rest of the built-in apps work on the phone in your hand.
+Hiramasa runs real Apple silicon macOS on an Android phone or tablet. You install it from inside the app, straight from Apple's servers, and it runs with GPU acceleration: Safari, YouTube, Maps and the rest of the built-in apps work on the phone in your hand.
 
 <a id="video"></a>
 
@@ -38,32 +38,32 @@ macOS versions: the installer offers every Apple silicon restore image Apple has
 | RAM | 8 GB or more is best. macOS 26 wants 4 GB of its own. |
 | Storage | About 45 GB free while installing, about 20 GB afterwards. |
 
-The GPU driver matters as much as the GPU. Some phones ship a driver that only offers Vulkan 1.1 (the Xiaomi Pad 6's Adreno 650 is one). On those, macOS installs and runs, but the screen stays black. On Adreno, the open-source Turnip driver fixes this: download it in the Mac's **GPU Drivers** and tap **Use**. Hamachi-emu warns you when your phone's own driver is too old, both before you install and in the Mac's settings.
+The GPU driver matters as much as the GPU. Some phones ship a driver that only offers Vulkan 1.1 (the Xiaomi Pad 6's Adreno 650 is one). On those, macOS installs and runs, but the screen stays black. On Adreno, the open-source Turnip driver fixes this: download it in the Mac's **GPU Drivers** and tap **Use**. Hiramasa warns you when your phone's own driver is too old, both before you install and in the Mac's settings.
 
-Newer ARM CPUs have some instructions that older ones lack (SHA-512, SHA-3, complex-number math and a few others). macOS uses them because every Apple chip has them. When your CPU is missing one, Hamachi-emu runs it in software, so these phones still work, a little slower.
+Newer ARM CPUs have some instructions that older ones lack (SHA-512, SHA-3, complex-number math and a few others). macOS uses them because every Apple chip has them. When your CPU is missing one, Hiramasa runs it in software, so these phones still work, a little slower.
 
 ### Phones and tablets tried so far
 
-| Device | Chip and GPU | RAM | Hamachi-emu | Result |
+| Device | Chip and GPU | RAM | Hiramasa | Result |
 |---|---|---|---|---|
 | Samsung Galaxy Z Fold7 | Snapdragon 8 Elite, Adreno 830 | 12 GB | 0.2.0 | **Comfortable to use** |
 | Xiaomi Pad 6 | Snapdragon 870, Adreno 650 | 8 GB | 0.1.5.3 beta | **Very slow.** It installs and starts with a Turnip driver (see the note on drivers above), but it isn't fast enough for everyday use. |
 | A phone with Unisoc UMS9360 | Unisoc UMS9360 | 6 GB | 0.1.5.3 beta | **The install stopped.** 0.2.0 has a fix for this, not yet confirmed on this phone. |
 
-For now Hamachi-emu is comfortable only on high-end phones; making it lighter is ongoing work. No phone with a Mali, Xclipse or PowerVR GPU (Dimensity, Exynos and Tensor chips, for example) has shown the desktop yet, as far as we know.
+For now Hiramasa is comfortable only on high-end phones; making it lighter is ongoing work. No phone with a Mali, Xclipse or PowerVR GPU (Dimensity, Exynos and Tensor chips, for example) has shown the desktop yet, as far as we know.
 
 **Is your phone missing? [Send a device report](../../issues/new?template=device-report.yml).** It takes a few minutes, and "it didn't work" helps as much as "it works".
 
-If you're not sure about your phone, **About Hamachi-emu > Check this phone** in the app tests the CPU, memory and storage the way Hamachi-emu uses them, and you can share the result with us.
+If you're not sure about your phone, **About Hiramasa > Check this phone** in the app tests the CPU, memory and storage the way Hiramasa uses them, and you can share the result with us.
 
 ## Getting started
 
 1. Download the APK from [Releases](../../releases) and install it.
-2. Open Hamachi-emu and tap **New Mac**.
+2. Open Hiramasa and tap **New Mac**.
 3. Pick a macOS version, a name, how much memory to give it and the disk size. The memory choices are colored by what your phone can spare.
 4. Start the install. It takes about an hour. Keep the app open and the phone plugged in.
 
-Once the Mac is installed, the restore image (12–25 GB) is deleted unless you chose to keep it. You can delete a kept one, or an unfinished download, under **Saved restore images** in the Mac's settings or in About Hamachi-emu.
+Once the Mac is installed, the restore image (12–25 GB) is deleted unless you chose to keep it. You can delete a kept one, or an unfinished download, under **Saved restore images** in the Mac's settings or in About Hiramasa.
 
 ## Using the Mac
 
@@ -79,8 +79,8 @@ Once the Mac is installed, the restore image (12–25 GB) is deleted unless you 
 ## Good to know
 
 - **Suspend instead of shutting down.** After every start macOS works through its background jobs; on the Galaxy Z Fold7 that keeps the Mac's cores busy for about four minutes. A suspended Mac skips this. It needs about 5 GB of free storage for a Mac with 4 GB of memory.
-- **Shut the Mac down before you update Hamachi-emu.** A suspended Mac can only go on in the version that suspended it. After an update it starts normally, and unsaved work is lost.
-- **First runs are slow.** Hamachi-emu translates the Mac's code the first time it runs, so a new app or a page you haven't opened before takes a while. It gets faster after that. The first few minutes after macOS setup are slow for the same reason.
+- **Shut the Mac down before you update Hiramasa.** A suspended Mac can only go on in the version that suspended it. After an update it starts normally, and unsaved work is lost.
+- **First runs are slow.** Hiramasa translates the Mac's code the first time it runs, so a new app or a page you haven't opened before takes a while. It gets faster after that. The first few minutes after macOS setup are slow for the same reason.
 - **Turn off Siri.** Siri and Apple Intelligence keep a CPU core or more busy in the background. Switch them off during setup or later in System Settings.
 - **Lighter settings for slower phones.** macOS has two that can help. **Reduce transparency** (System Settings > Accessibility > Display) leaves out the blur behind menus, the Dock and sidebars. `sudo mdutil -a -i off` in Terminal stops Spotlight from indexing your files; Spotlight then no longer finds them. `on` instead of `off` brings it back.
 - **Heat.** Phones slow down a lot when they get hot, and charging under this load (fast charging above all) can cut the CPU speed sharply.
@@ -98,7 +98,7 @@ The package ID, `dev.hayate.android`, comes from an earlier name of the project.
 
 ## Building
 
-The build runs on Windows with PowerShell and Git Bash, no Gradle. See [docs/BUILDING.md](docs/BUILDING.md). The engine comes from the `hamachi` branch of [hamachi-engine](https://github.com/ushiushim0/hamachi-engine/tree/hamachi), and the GPU translation from the `hamachi` branch of [metal2vulkan](https://github.com/ushiushim0/metal2vulkan/tree/hamachi). Both branches hold Hamachi-emu's changes.
+The build runs on Windows with PowerShell and Git Bash, no Gradle. See [docs/BUILDING.md](docs/BUILDING.md). The engine comes from the `hamachi` branch of [hamachi-engine](https://github.com/ushiushim0/hamachi-engine/tree/hamachi), and the GPU translation from the `hamachi` branch of [metal2vulkan](https://github.com/ushiushim0/metal2vulkan/tree/hamachi). Both branches hold Hiramasa's changes.
 
 ## License
 
@@ -106,17 +106,17 @@ GNU General Public License v3.0 or later (`GPL-3.0-or-later`). The full text is 
 
 ## Disclaimer
 
-- Hamachi-emu is **not affiliated with, endorsed by or sponsored by Apple Inc.**
+- Hiramasa is **not affiliated with, endorsed by or sponsored by Apple Inc.**
 - macOS and the boot ROM are Apple's proprietary software. This project does **not distribute** them; the app downloads them from Apple directly to your device.
 - Apple's macOS license allows macOS to be virtualized only on Apple-branded hardware. Following Apple's license terms is your responsibility.
-- Hamachi-emu has nothing to do with **LogMeIn Hamachi**, the VPN.
+- Hiramasa was called **Hamachi** (Hamachi-emu) up to version 0.2.0. It has nothing to do with LogMeIn Hamachi, the VPN.
 
 ## Credits
 
-Hamachi-emu is built on these open-source projects (details in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)):
+Hiramasa is built on these open-source projects (details in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)):
 
-- [Henge](https://github.com/Leviidev/Henge): the ARM64 macOS virtualization engine for iOS and its restore integration. hamachi-engine is a fork of it ([Hamachi-emu's changes](https://github.com/ushiushim0/hamachi-engine/tree/hamachi)).
-- [metal2vulkan](https://github.com/steelbrain/metal2vulkan): Metal to Vulkan shader and command translation ([Hamachi-emu's changes](https://github.com/ushiushim0/metal2vulkan/tree/hamachi)).
+- [Henge](https://github.com/Leviidev/Henge): the ARM64 macOS virtualization engine for iOS and its restore integration. hamachi-engine is a fork of it ([Hiramasa's changes](https://github.com/ushiushim0/hamachi-engine/tree/hamachi)).
+- [metal2vulkan](https://github.com/steelbrain/metal2vulkan): Metal to Vulkan shader and command translation ([Hiramasa's changes](https://github.com/ushiushim0/metal2vulkan/tree/hamachi)).
 - `idevicerestore`, `libimobiledevice`, `libplist`, `libirecovery`, `usbmuxd`, `libzip`, `mbedtls`: the macOS restore.
 - [libslirp](https://gitlab.freedesktop.org/slirp/libslirp): user-mode networking.
 - [LZFSE](https://github.com/lzfse/lzfse): compression.
@@ -126,7 +126,7 @@ Hamachi-emu is built on these open-source projects (details in [THIRD_PARTY_NOTI
 
 ## 日本語
 
-**Hamachi-emu** は、Android のスマホやタブレットで本物の Apple シリコン版 macOS を動かすアプリです。macOS はアプリ内から Apple のサーバー経由で直接インストールでき、GPU アクセラレーションも効きます。Safari で Web を見たり、YouTube やマップを開いたりといったことが手元のスマホでできます。
+**Hiramasa** は、Android のスマホやタブレットで本物の Apple シリコン版 macOS を動かすアプリです。macOS はアプリ内から Apple のサーバー経由で直接インストールでき、GPU アクセラレーションも効きます。Safari で Web を見たり、YouTube やマップを開いたりといったことが手元のスマホでできます。
 
 動いている様子は[上の動画](#video)で見られます（Galaxy Z Fold7 と macOS 27。通常の起動は 5 倍速、サスペンドは 4 倍速で、ほかは早送りなし）。
 
@@ -158,13 +158,13 @@ macOS のバージョンは、Apple が公開している Apple シリコン用�
 | メモリ | 8 GB 以上がおすすめです。macOS 26 だけで 4 GB 使います |
 | ストレージ | インストール中は約 45 GB、インストール後は約 20 GB |
 
-GPU は、ドライバも大事です。端末によっては、標準のドライバが Vulkan 1.1 までしか対応していません（Xiaomi Pad 6 の Adreno 650 など）。その場合、macOS のインストールや起動はできても、画面は黒いままです。Adreno なら、オープンソースの Turnip ドライバで表示できます。Mac の **GPU ドライバ** で Turnip をダウンロードし、**使用** をタップしてください。端末の標準ドライバが古いときは、インストールの前と Mac の設定で Hamachi-emu が警告します。
+GPU は、ドライバも大事です。端末によっては、標準のドライバが Vulkan 1.1 までしか対応していません（Xiaomi Pad 6 の Adreno 650 など）。その場合、macOS のインストールや起動はできても、画面は黒いままです。Adreno なら、オープンソースの Turnip ドライバで表示できます。Mac の **GPU ドライバ** で Turnip をダウンロードし、**使用** をタップしてください。端末の標準ドライバが古いときは、インストールの前と Mac の設定で Hiramasa が警告します。
 
-新しい ARM CPU には、古い CPU にない命令（SHA-512、SHA-3、複素数演算など）があります。Apple のチップにはどれもあるので、macOS はこれらを使います。端末の CPU にない命令は Hamachi-emu がソフトウェアで代わりに実行するので、こうした端末でも、少し遅くはなりますが動きます。
+新しい ARM CPU には、古い CPU にない命令（SHA-512、SHA-3、複素数演算など）があります。Apple のチップにはどれもあるので、macOS はこれらを使います。端末の CPU にない命令は Hiramasa がソフトウェアで代わりに実行するので、こうした端末でも、少し遅くはなりますが動きます。
 
 #### これまでに試した端末
 
-| 端末 | チップと GPU | メモリ | Hamachi-emu | 結果 |
+| 端末 | チップと GPU | メモリ | Hiramasa | 結果 |
 |---|---|---|---|---|
 | Samsung Galaxy Z Fold7 | Snapdragon 8 Elite、Adreno 830 | 12 GB | 0.2.0 | **快適に使える** |
 | Xiaomi Pad 6 | Snapdragon 870、Adreno 650 | 8 GB | 0.1.5.3 beta | **とても遅い。** Turnip ドライバ（表の上の説明を参照）を使えばインストールも起動もできますが、普段使いできる速さではありません。 |
@@ -174,16 +174,16 @@ GPU は、ドライバも大事です。端末によっては、標準のドラ�
 
 **お使いの端末が表にないときは、[動作報告](../../issues/new?template=device-report.yml)をお願いします。** 数分で終わります。「動かなかった」という報告も、同じくらい助かります。
 
-自分の端末で動くかわからないときは、アプリの **Hamachi-emu について > この端末を診断** で、CPU・メモリ・ストレージを Hamachi-emu と同じ使い方で調べられます。結果はそのまま共有できます。
+自分の端末で動くかわからないときは、アプリの **Hiramasa について > この端末を診断** で、CPU・メモリ・ストレージを Hiramasa と同じ使い方で調べられます。結果はそのまま共有できます。
 
 ### はじめかた
 
 1. [Releases](../../releases) から APK をダウンロードしてインストールします。
-2. Hamachi-emu を開いて **新しい Mac** をタップします。
+2. Hiramasa を開いて **新しい Mac** をタップします。
 3. macOS のバージョン、名前、割り当てるメモリ、ディスクの大きさを選びます。メモリの選択肢は、端末の余裕に合わせて色分けされています。
 4. インストールを始めます。1 時間ほどかかるので、アプリを開いたまま充電しておいてください。
 
-復元イメージ（12〜25 GB）は、「残す」を選んでいなければ、インストールが終わると自動で削除されます。残したイメージや途中までのダウンロードは、Mac の設定か「Hamachi-emu について」の **保存されている復元イメージ** から削除できます。
+復元イメージ（12〜25 GB）は、「残す」を選んでいなければ、インストールが終わると自動で削除されます。残したイメージや途中までのダウンロードは、Mac の設定か「Hiramasa について」の **保存されている復元イメージ** から削除できます。
 
 ### Mac の操作
 
@@ -199,7 +199,7 @@ GPU は、ドライバも大事です。端末によっては、標準のドラ�
 ### 知っておくとよいこと
 
 - **システム終了より中断がおすすめ**: macOS は起動するたびに裏でたまった処理を片づけます。Galaxy Z Fold7 では、CPU の高い負荷が約 4 分続きます。中断した Mac を再開すれば、この待ち時間がありません。メモリ 4 GB の Mac で約 5 GB の空き容量が必要です。
-- **Hamachi-emu を更新する前にシステム終了を**: 中断した Mac を再開できるのは、中断したときと同じバージョンの Hamachi-emu だけです。更新後は通常の起動になり、保存していない作業は失われます。
+- **Hiramasa を更新する前にシステム終了を**: 中断した Mac を再開できるのは、中断したときと同じバージョンの Hiramasa だけです。更新後は通常の起動になり、保存していない作業は失われます。
 - **初回は遅い**: Mac のコードは初めて動くときに変換するので、初めて開くアプリやページは時間がかかります。2 回目からは速くなります。macOS のセットアップ直後の数分が重いのも同じ理由です。
 - **Siri はオフに**: Siri と Apple Intelligence は裏で CPU コア 1 個分以上を使います。セットアップ中か、あとから「システム設定」でオフにしてください。
 - **動作が重いときの設定**: macOS の設定を 2 つ変えると、軽くなることがあります。「システム設定 > アクセシビリティ > ディスプレイ」の **透明度を下げる** をオンにすると、メニューや Dock、サイドバーの背景をぼかす処理がなくなります。ターミナルで `sudo mdutil -a -i off` を実行すると、Spotlight がファイルの索引を作らなくなります（Spotlight でファイルを探せなくなります）。`off` を `on` にすれば元に戻ります。
@@ -218,7 +218,7 @@ GPU は、ドライバも大事です。端末によっては、標準のドラ�
 
 ### ビルド
 
-Windows の PowerShell と Git Bash でビルドします（Gradle は使いません）。手順は [docs/BUILDING.md](docs/BUILDING.md)（英語）にあります。エンジンは [hamachi-engine](https://github.com/ushiushim0/hamachi-engine/tree/hamachi)、GPU の変換は [metal2vulkan](https://github.com/ushiushim0/metal2vulkan/tree/hamachi) の、どちらも `hamachi` ブランチを使います。Hamachi-emu で加えた変更はこれらのブランチにあります。
+Windows の PowerShell と Git Bash でビルドします（Gradle は使いません）。手順は [docs/BUILDING.md](docs/BUILDING.md)（英語）にあります。エンジンは [hamachi-engine](https://github.com/ushiushim0/hamachi-engine/tree/hamachi)、GPU の変換は [metal2vulkan](https://github.com/ushiushim0/metal2vulkan/tree/hamachi) の、どちらも `hamachi` ブランチを使います。Hiramasa で加えた変更はこれらのブランチにあります。
 
 ### ライセンス
 
@@ -226,17 +226,17 @@ GNU General Public License v3.0 以降（`GPL-3.0-or-later`）です。全文は
 
 ### 免責事項
 
-- Hamachi-emu は **Apple Inc. とは関係がなく**、Apple の承認や後援も受けていません。
+- Hiramasa は **Apple Inc. とは関係がなく**、Apple の承認や後援も受けていません。
 - macOS とブート ROM は Apple のソフトウェアです。このプロジェクトはこれらを **配布していません**。アプリが Apple から利用者の端末へ直接ダウンロードします。
 - Apple の macOS 使用許諾契約では、macOS の仮想化は Apple ブランドのハードウェア上でのみ認められています。使用許諾契約を守るのは利用者自身の責任です。
-- VPN 製品の **LogMeIn Hamachi** とは関係ありません。
+- バージョン 0.2.0 までの名前は **Hamachi**（Hamachi-emu）でした。VPN 製品の LogMeIn Hamachi とは関係ありません。
 
 ### クレジット
 
-Hamachi-emu は次のオープンソースプロジェクトをもとにしています（詳しくは [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)）。
+Hiramasa は次のオープンソースプロジェクトをもとにしています（詳しくは [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)）。
 
-- [Henge](https://github.com/Leviidev/Henge): iOS 向けの ARM64 macOS 仮想化エンジンと、その復元処理。hamachi-engine はこのフォークです（[Hamachi-emu の変更](https://github.com/ushiushim0/hamachi-engine/tree/hamachi)）。
-- [metal2vulkan](https://github.com/steelbrain/metal2vulkan): Metal から Vulkan へのシェーダーとコマンドの変換（[Hamachi-emu の変更](https://github.com/ushiushim0/metal2vulkan/tree/hamachi)）。
+- [Henge](https://github.com/Leviidev/Henge): iOS 向けの ARM64 macOS 仮想化エンジンと、その復元処理。hamachi-engine はこのフォークです（[Hiramasa の変更](https://github.com/ushiushim0/hamachi-engine/tree/hamachi)）。
+- [metal2vulkan](https://github.com/steelbrain/metal2vulkan): Metal から Vulkan へのシェーダーとコマンドの変換（[Hiramasa の変更](https://github.com/ushiushim0/metal2vulkan/tree/hamachi)）。
 - `idevicerestore`、`libimobiledevice`、`libplist`、`libirecovery`、`usbmuxd`、`libzip`、`mbedtls`: macOS の復元処理。
 - [libslirp](https://gitlab.freedesktop.org/slirp/libslirp): ユーザーモードのネットワーク。
 - [LZFSE](https://github.com/lzfse/lzfse): 圧縮。

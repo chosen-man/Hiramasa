@@ -258,13 +258,13 @@ final class PerfHud extends View {
     protected void onDraw(Canvas c) {
         float pad = 8 * d, x = pad, y = pad;
         box.set(0, 0, getWidth(), getHeight());
-        c.drawRoundRect(box, 8 * d, 8 * d, bg);
+        c.drawRoundRect(box, Ui.SMALL * d, Ui.SMALL * d, bg);
         float base = -label.ascent();
         float valX = 52 * d;
 
-        c.drawText("Hamachi-emu", x, y + base, label);
+        c.drawText("Hiramasa", x, y + base, label);
         value.setColor(0xffffffff);
-        float vx = x + label.measureText("Hamachi-emu "), size = value.getTextSize(), room = getWidth() - pad - vx, wide = value.measureText(version);
+        float vx = x + label.measureText("Hiramasa "), size = value.getTextSize(), room = getWidth() - pad - vx, wide = value.measureText(version);
         if (wide > room) value.setTextSize(size * room / wide); // a development build's long name
         c.drawText(version, vx, y + base, value);
         value.setTextSize(size);

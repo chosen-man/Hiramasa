@@ -2,7 +2,6 @@ package dev.hayate.android;
 
 import android.app.Activity;
 import android.content.Intent;
-import android.graphics.Typeface;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
@@ -15,8 +14,8 @@ import java.io.File;
 import java.util.List;
 
 /**
- * The home screen: flat hairline-separated virtual Macs with concise specs, disk bar, and
- * sharp Start/Open + Settings actions. One Mac runs at a time (in the ":vm" process).
+ * The home screen: a card for each Mac (its version, name, state and disk, with Start and Settings), two side by
+ * side on a wide window, and "New Mac" floating in reach. One Mac runs at a time (in the ":vm" process).
  */
 public final class HomeActivity extends Activity {
     private LinearLayout list;
@@ -24,42 +23,27 @@ public final class HomeActivity extends Activity {
     private File installing;
     /** The palette this screen was built with: a theme change (Settings, or Android's) rebuilds it. */
     private boolean builtDark;
+    private Ui.Page page;
+    /** Wide enough for two cards side by side (a tablet, an open foldable). */
+    private boolean wide;
 
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
-        Ui.Page page = new Ui.Page(this, getString(R.string.app_name), null, false);
+        page = new Ui.Page(this, getString(R.string.app_name), null, false);
         builtDark = Ui.dark;
-        // The title, with Settings (look, performance overlay, About) on its right.
-        LinearLayout top = new LinearLayout(this);
-        top.setGravity(Gravity.CENTER_VERTICAL);
-        int at = page.column.indexOfChild(page.titleView);
-        page.column.removeView(page.titleView);
-        top.addView(page.titleView, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        android.widget.FrameLayout about = new android.widget.FrameLayout(this);
-        about.setBackground(Ui.rippleRound(Ui.SURFACE, Ui.RIPPLE_LIGHT, Ui.PILL));
-        about.setContentDescription(getString(R.string.settings_title));
-        about.addView(Ui.icon(this, R.drawable.ic_settings, 20, Ui.TEXT),
-            new android.widget.FrameLayout.LayoutParams(Ui.dp(this, 20), Ui.dp(this, 20), Gravity.CENTER));
-        about.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
-        LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(Ui.dp(this, 44), Ui.dp(this, 44));
-        ap.topMargin = Ui.dp(this, 4); // beside the title, whose padding is 8 dp more above than below
-        top.addView(about, ap);
-        page.column.addView(top, at);
-
-        page.column.addView(Ui.heading(this, getString(R.string.home_section_macs)));
+        page.action(R.drawable.ic_settings, getString(R.string.settings_title), v -> startActivity(new Intent(this, SettingsActivity.class)));
+        Ui.spacer(page.column, 8);
         list = new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);
         page.column.addView(list);
 
-        newMac = Ui.button(this, R.drawable.ic_add, getString(R.string.home_new_mac), Ui.SURFACE, v -> {
+        newMac = Ui.button(this, R.drawable.ic_add, getString(R.string.home_new_mac), Ui.Tone.SALMON.fill(), v -> {
             if (Machines.installing(this) == null && Machines.running(this) == null) Machines.endIdleVm(this);
             startActivity(new Intent(this, NewMacActivity.class));
         });
-        LinearLayout.LayoutParams nmp = new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        nmp.topMargin = Ui.dp(this, 16);
-        page.column.addView(newMac, nmp);
+        newMac.setMinHeight(Ui.dp(this, 56));
+        page.floating(newMac);
         if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) debugOpen(getIntent());
     }
 
@@ -73,7 +57,7 @@ public final class HomeActivity extends Activity {
     }
 
     /** Debug builds only, for screenshots from adb (no taps there):
-        am start -n dev.hayate.android/.HomeActivity --es debug_open new|settings|app_settings|gpu|about|theme=0..2|diagnose|install=BUILD [--es name N --es env "K=V;K=V"] */
+        am start -n dev.hayate.android/.HomeActivity --es debug_open new|settings|app_settings|gpu|about|licenses[N]|theme=0..2|diagnose|install=BUILD [--es name N --es env "K=V;K=V"] */
     private void debugOpen(Intent in) {
         String what = in != null ? in.getStringExtra("debug_open") : null;
         if (what == null) return;
@@ -83,6 +67,8 @@ public final class HomeActivity extends Activity {
             startActivity(new Intent(this, GpuDriversActivity.class).putExtra("dir", macs.get(0).dir.getAbsolutePath()));
         else if (what.equals("app_settings")) startActivity(new Intent(this, SettingsActivity.class));
         else if (what.equals("about")) startActivity(new Intent(this, AboutActivity.class));
+        else if (what.startsWith("licenses"))
+            startActivity(new Intent(this, LicensesActivity.class).putExtra("part", what.length() > 8 ? Integer.parseInt(what.substring(8)) : -1));
         else if (what.equals("diagnose")) startActivity(new Intent(this, AboutActivity.class).putExtra("debug_diagnose", true));
         else if (what.startsWith("install="))
             startActivity(new Intent(this, NewMacActivity.class).putExtra("debug_install", what.substring(8))
@@ -104,64 +90,86 @@ public final class HomeActivity extends Activity {
         refresh();
     }
 
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration c) {
+        super.onConfigurationChanged(c);
+        if (isWide() != wide) refresh(); // folded, unfolded, resized
+    }
+
+    private boolean isWide() {
+        return getResources().getConfiguration().screenWidthDp >= 600;
+    }
+
     private void refresh() {
         list.removeAllViews();
+        wide = isWide();
         installing = Machines.installing(this);
         List<Machines.Mac> macs = Machines.all(this);
         File running = Machines.running(this);
 
-        boolean free = running == null && installing == null;
+        // While a Mac runs there is no making another; while one is being installed, the button leads there.
         boolean emptyList = macs.isEmpty();
-        newMac.setEnabled(free || installing != null);
-        newMac.setAlpha(free || installing != null ? 1f : 0.4f);
-        int btnBg = emptyList ? Ui.PRIMARY_BG : Ui.SURFACE;
-        int btnFg = emptyList ? Ui.PRIMARY_FG : Ui.TEXT;
-        newMac.setBackground(Ui.rippleFlat(btnBg, emptyList ? Ui.RIPPLE_DARK : Ui.RIPPLE_LIGHT));
-        newMac.setTextColor(btnFg);
-        Ui.setCenteredIconText(this, newMac,
-            installing != null ? R.drawable.ic_download : R.drawable.ic_add,
-            getString(installing != null ? R.string.home_installing_open : R.string.home_new_mac),
-            17, btnFg);
+        newMac.setVisibility(running == null || installing != null ? View.VISIBLE : View.GONE);
+        Ui.styleButton(newMac, installing != null ? R.drawable.ic_download : R.drawable.ic_add,
+            getString(installing != null ? R.string.home_installing_open : R.string.home_new_mac), emptyList ? Ui.PRIMARY : Ui.Tone.SALMON.fill(), Ui.CARD);
 
         if (installing == null && Machines.installStoppedFile(this).exists()) {
             list.addView(installStoppedNote());
             Ui.spacer(list, 12);
         }
         if (emptyList) {
-            TextView empty = Ui.text(this, getString(R.string.home_empty), 14, Ui.DIM);
-            empty.setPadding(Ui.dp(this, 18), Ui.dp(this, 20), Ui.dp(this, 18), Ui.dp(this, 20));
-            empty.setBackground(Ui.round(Ui.SURFACE, Ui.R_CARD));
+            TextView empty = Ui.text(this, getString(R.string.home_empty), 16, Ui.DIM);
+            empty.setGravity(Gravity.CENTER);
+            empty.setPadding(0, Ui.dp(this, 96), 0, 0);
             list.addView(empty);
             return;
         }
+        int cards = 0, gap = Ui.dp(this, 16);
+        for (Machines.Mac m : macs) if (!isInstalling(m)) cards++;
+        boolean pairs = wide && cards > 1;
+        page.width(pairs ? 1040 : 640);
+        LinearLayout row = null;
         for (Machines.Mac m : macs) {
-            if (installing != null && installing.getAbsolutePath().equals(m.dir.getAbsolutePath())) continue;
+            if (isInstalling(m)) continue;
             boolean isRunning = running != null && running.getAbsolutePath().equals(m.dir.getAbsolutePath());
-            LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            if (list.getChildCount() > 0) cp.topMargin = Ui.dp(this, 12);
-            list.addView(vmRow(m, isRunning, running), cp);
+            if (row == null || !pairs || row.getChildCount() == 2) {
+                row = new LinearLayout(this);
+                row.setPadding(0, 0, 0, gap);
+                list.addView(row);
+            }
+            LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1);
+            if (row.getChildCount() > 0) cp.leftMargin = gap;
+            row.addView(card(m, isRunning, running), cp);
         }
+        if (pairs && cards % 2 == 1) {
+            LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0, 1, 1);
+            cp.leftMargin = gap;
+            row.addView(new View(this), cp);
+        }
+    }
+
+    private boolean isInstalling(Machines.Mac m) {
+        return installing != null && installing.getAbsolutePath().equals(m.dir.getAbsolutePath());
     }
 
     /** The last install's process ended mid-way (a crash): what happened, and its log to share. */
     private View installStoppedNote() {
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.VERTICAL);
-        c.setPadding(Ui.dp(this, 18), Ui.dp(this, 16), Ui.dp(this, 18), Ui.dp(this, 16));
-        c.setBackground(Ui.outline(Ui.SURFACE, (Ui.BAD & 0x00ffffff) | 0x66000000, 1.5f, Ui.R_CARD));
+        c.setPadding(Ui.dp(this, 16), Ui.dp(this, 16), Ui.dp(this, 16), Ui.dp(this, 16));
+        c.setBackground(Ui.round(Ui.SURFACE, Ui.CARD));
         TextView t = Ui.text(this, getString(R.string.home_install_stopped), 16, Ui.BAD);
-        t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setTypeface(Ui.medium());
         c.addView(t);
         String why = "";
         try {
             why = new String(java.nio.file.Files.readAllBytes(Machines.installStoppedFile(this).toPath()), java.nio.charset.StandardCharsets.UTF_8).trim();
         } catch (Exception ignored) {
         }
-        TextView b = Ui.text(this, (why.isEmpty() ? "" : why + "\n") + getString(R.string.home_install_stopped_body), 13.5f, Ui.DIM);
+        TextView b = Ui.text(this, (why.isEmpty() ? "" : why + "\n") + getString(R.string.home_install_stopped_body), 14, Ui.DIM);
         b.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 12));
         c.addView(b);
-        c.addView(Ui.button(this, R.drawable.ic_share, getString(R.string.logs_share_install), Ui.CARD_ALT,
+        c.addView(Ui.button(this, R.drawable.ic_share, getString(R.string.logs_share_install), Ui.SELECTED,
             v -> LogShare.share(this, "install.log")),
             new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         Ui.spacer(c, 8);
@@ -172,97 +180,75 @@ public final class HomeActivity extends Activity {
         return c;
     }
 
-    private View vmRow(Machines.Mac m, boolean isRunning, File running) {
+    private View card(Machines.Mac m, boolean isRunning, File running) {
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.VERTICAL);
-        c.setPadding(Ui.dp(this, 18), Ui.dp(this, 18), Ui.dp(this, 18), Ui.dp(this, 18));
-        c.setBackground(isRunning ? Ui.outline(Ui.SURFACE, (Ui.GOOD & 0x00ffffff) | 0x66000000, 1.5f, Ui.R_CARD)
-            : Ui.round(Ui.SURFACE, Ui.R_CARD));
+        c.setBackground(Ui.round(Ui.SURFACE, Ui.CARD));
+        int in = Ui.dp(this, 16);
+        c.setPadding(in, in, in, in);
+        boolean suspended = !isRunning && m.suspended();
 
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.CENTER_VERTICAL);
-        SeriesArt icon = new SeriesArt(this, Catalog.majorOf(m.osName()), false);
-        icon.setClipToOutline(true);
-        icon.setBackground(Ui.round(Ui.CARD_ALT, 12));
-        LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 48));
-        ip.rightMargin = Ui.dp(this, 14);
-        head.addView(icon, ip);
-
+        head.addView(Ui.version(this, Catalog.majorOf(m.osName()), 48));
         LinearLayout names = new LinearLayout(this);
         names.setOrientation(LinearLayout.VERTICAL);
-        TextView name = Ui.text(this, m.name, 18, Ui.TEXT);
-        name.setTypeface(Typeface.DEFAULT_BOLD);
+        names.setPadding(in, 0, 0, 0);
+        TextView name = Ui.text(this, m.name, 20, Ui.TEXT);
+        name.setTypeface(Ui.heavy());
         name.setLetterSpacing(-0.01f);
+        name.setSingleLine(true);
+        name.setEllipsize(android.text.TextUtils.TruncateAt.END);
         names.addView(name);
         String os = m.osName();
-        names.addView(Ui.text(this, os != null ? os : "macOS", 13, Ui.DIM));
+        names.addView(Ui.text(this, os != null ? os : "macOS", 14, Ui.DIM));
         head.addView(names, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-
-        if (isRunning) {
-            TextView tag = Ui.statusTag(this, getString(R.string.home_running_badge), Ui.GOOD);
-            LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            bp.leftMargin = Ui.dp(this, 10);
-            head.addView(tag, bp);
-        }
-        boolean suspended = !isRunning && m.suspended();
-        if (suspended) {
-            TextView tag = Ui.statusTag(this, getString(R.string.home_suspended_badge), Ui.ACCENT);
-            LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            bp.leftMargin = Ui.dp(this, 10);
-            head.addView(tag, bp);
-        }
+        if (isRunning || suspended) head.addView(Ui.badge(this, getString(isRunning ? R.string.home_running_badge : R.string.home_suspended_badge),
+            isRunning ? Ui.Tone.GREEN : Ui.Tone.AMBER));
         c.addView(head);
 
-        Ui.spacer(c, 14);
-        c.addView(Ui.tnum(Ui.text(this, m.summary(this), 13, Ui.DIM)));
-
+        Ui.spacer(c, 16);
+        c.addView(Ui.tnum(Ui.text(this, m.summary(this), 14, Ui.DIM)));
         long used = m.bytesUsed(), size = m.diskBytes();
         if (size > 0) {
-            Ui.spacer(c, 10);
+            c.addView(Ui.tnum(Ui.text(this, getString(R.string.home_disk_usage, Ui.bytes(used), Ui.bytes(size)), 14, Ui.DIM)));
+            Ui.spacer(c, 8);
             ProgressBar bar = Ui.bar(this);
             bar.setProgress((int) Math.min(1000, used * 1000 / size));
             c.addView(bar);
-            TextView diskLbl = Ui.tnum(Ui.text(this, getString(R.string.home_disk_usage, Ui.bytes(used), Ui.bytes(size)), 12, Ui.FAINT));
-            diskLbl.setPadding(0, Ui.dp(this, 5), 0, 0);
-            c.addView(diskLbl);
         }
 
         String problem = m.problem(this);
         if (problem != null) {
-            Ui.spacer(c, 8);
-            c.addView(Ui.text(this, getString(R.string.home_cannot_start, problem), 13, Ui.BAD));
+            note(c, getString(R.string.home_cannot_start, problem), Ui.BAD);
         } else if (running != null && !isRunning) {
-            Ui.spacer(c, 8);
-            c.addView(Ui.text(this, getString(R.string.home_another_running), 13, Ui.DIM));
+            note(c, getString(R.string.home_another_running), Ui.DIM);
         } else if (suspended) {
             Machines.Suspended s = Machines.Suspended.read(m);
-            if (s == null || s.appUpdated != Machines.appUpdated(this)) {
-                Ui.spacer(c, 8);
-                c.addView(Ui.text(this, getString(R.string.home_suspended_updated), 13, Ui.WARN));
-            }
+            if (s == null || s.appUpdated != Machines.appUpdated(this)) note(c, getString(R.string.home_suspended_updated), Ui.DIM);
         }
 
+        // The buttons stand on the card's lower edge, also beside a taller card.
+        c.addView(new View(this), new LinearLayout.LayoutParams(1, in, 1));
         LinearLayout row = new LinearLayout(this);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(0, Ui.dp(this, 16), 0, 0);
-        TextView go = Ui.pill(this, R.drawable.ic_play, getString(isRunning ? R.string.home_open : suspended ? R.string.home_resume : R.string.home_start), true, v ->
-            startActivity(new Intent(this, MainActivity.class).putExtra("dir", m.dir.getAbsolutePath())));
+        row.setBaselineAligned(false);
         boolean can = problem == null && installing == null && (running == null || isRunning);
+        TextView go = Ui.button(this, R.drawable.ic_play, getString(isRunning ? R.string.home_open : suspended ? R.string.home_resume : R.string.home_start),
+            can ? Ui.PRIMARY : Ui.CARD_ALT, v -> startActivity(new Intent(this, MainActivity.class).putExtra("dir", m.dir.getAbsolutePath())));
         go.setEnabled(can);
-        go.setAlpha(can ? 1f : 0.4f);
-        row.addView(go);
-
-        TextView settings = Ui.pill(this, R.drawable.ic_settings, getString(R.string.home_settings), false, v ->
-            startActivity(new Intent(this, MacSettingsActivity.class)
-                .putExtra("dir", m.dir.getAbsolutePath())
-                .putExtra("running", isRunning)));
-        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        if (!can) go.setAlpha(0.4f);
+        row.addView(go, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
         sp.leftMargin = Ui.dp(this, 8);
-        row.addView(settings, sp);
+        row.addView(Ui.button(this, 0, getString(R.string.home_settings), Ui.SELECTED, v -> startActivity(new Intent(this, MacSettingsActivity.class)
+            .putExtra("dir", m.dir.getAbsolutePath()).putExtra("running", isRunning))), sp);
         c.addView(row);
         return c;
+    }
+
+    private void note(LinearLayout card, String s, int color) {
+        TextView t = Ui.text(this, s, 14, color);
+        t.setPadding(0, Ui.dp(this, 12), 0, 0);
+        card.addView(t);
     }
 }

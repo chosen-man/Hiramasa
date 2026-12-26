@@ -51,7 +51,7 @@ final class Machines {
         /** How many times bigger than macOS draws it the pointer is shown (1 to 4; HV_CURSOR_SCALE). */
         int cursorScale;
         /** The Mac's memory in a file on the phone's storage ({@link #ramFileEnv}): slower, but
-         *  Android does not count it as Hamachi's memory. On unless chosen on phones with 8 GB or less. */
+         *  Android does not count it as Hiramasa's memory. On unless chosen on phones with 8 GB or less. */
         boolean storageMemory;
 
         Mac(File dir) {
@@ -181,7 +181,7 @@ final class Machines {
     /**
      * The engine's HV_RAM_FILE: a file in the app's storage when {@code onStorage} and there is room
      * for all of the Mac's memory and 1 GB more (the engine removes the file at once; it goes away with
-     * the process), else "memfd", memory Android counts as Hamachi's.
+     * the process), else "memfd", memory Android counts as Hiramasa's.
      */
     static String ramFileEnv(Context c, boolean onStorage, int ramMb) {
         File f = new File(c.getFilesDir(), "mac-memory");

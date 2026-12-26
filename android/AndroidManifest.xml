@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Hamachi (development name Hayate): a virtual Mac on Android (libhayate.so). Debuggable, so that
+<!-- Hiramasa (development name Hayate): a virtual Mac on Android (libhayate.so). Debuggable, so that
      `adb shell run-as dev.hayate.android` can reach its files (the machine lives in them). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="dev.hayate.android">
@@ -22,7 +22,7 @@
         android:hasCode="true"
         android:largeHeap="true"
         android:memtagMode="off"
-        android:theme="@style/Theme.Hamachi">
+        android:theme="@style/Theme.Hiramasa">
         <!-- Logs handed to the app the user shares them with (LogShare): not exported, read-only, per-share grants. -->
         <provider
             android:name=".LogProvider"
@@ -47,6 +47,10 @@
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|density" />
         <activity
             android:name=".AboutActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|density" />
+        <activity
+            android:name=".LicensesActivity"
             android:exported="false"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|density" />
         <activity
@@ -77,7 +81,7 @@
             android:screenOrientation="unspecified"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode"
             android:windowSoftInputMode="adjustNothing|stateAlwaysHidden"
-            android:theme="@style/Theme.Hamachi.Fullscreen">
+            android:theme="@style/Theme.Hiramasa.Fullscreen">
             <!-- Debugging: keys by their evdev codes (extras "code", "down", "keys"), from adb. -->
             <intent-filter>
                 <action android:name="dev.hayate.android.KEY" />

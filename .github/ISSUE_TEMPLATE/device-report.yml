@@ -1,12 +1,12 @@
 name: Device report / 動作報告
-description: Tell us how Hamachi-emu runs on your phone or tablet. Reports of failures help just as much. / お使いの端末での動作を教えてください。動かなかった報告も助かります。
+description: Tell us how Hiramasa runs on your phone or tablet. Reports of failures help just as much. / お使いの端末での動作を教えてください。動かなかった報告も助かります。
 title: "[Device] "
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for trying Hamachi-emu! Four quick questions, and a file from the app if you can.
-        Hamachi-emu を試していただきありがとうございます。質問は 4 つです。できれば、アプリが作るファイルも付けてください。
+        Thanks for trying Hiramasa! Four quick questions, and a file from the app if you can.
+        Hiramasa を試していただきありがとうございます。質問は 4 つです。できれば、アプリが作るファイルも付けてください。
   - type: input
     id: device
     attributes:
@@ -17,8 +17,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: Hamachi-emu version / Hamachi-emu のバージョン
-      description: It is at the top of About Hamachi-emu. / 「Hamachi-emu について」の一番上に出ています。
+      label: Hiramasa version / Hiramasa のバージョン
+      description: It is at the top of About Hiramasa. / 「Hiramasa について」の一番上に出ています。
     validations:
       required: true
   - type: dropdown
@@ -51,6 +51,6 @@ body:
     attributes:
       label: The app's report, and anything else / アプリの診断結果と、気づいたこと
       description: |
-        In Hamachi-emu, open **About Hamachi-emu > Check this phone**, save the files from the share menu, and attach **hamachi-report.txt** and **diagnostics.txt** here. They hold facts about the phone (model, chip, Android version, memory, storage) and nothing about you. If the install stopped, please add **install.log** too. Everything you attach is public.
-        アプリの **Hamachi-emu について > この端末を診断** を開き、共有メニューからファイルを保存して、**hamachi-report.txt** と **diagnostics.txt** をここに添付してください。入っているのは機種、チップ、Android のバージョン、メモリ、ストレージなど端末の情報だけで、個人の情報はありません。インストールが止まった場合は、**install.log** もお願いします。添付したファイルは誰でも見られます。
+        In Hiramasa, open **About Hiramasa > Check this phone**, save the files from the share menu, and attach **hiramasa-report.txt** and **diagnostics.txt** here. They hold facts about the phone (model, chip, Android version, memory, storage) and nothing about you. If the install stopped, please add **install.log** too. Everything you attach is public.
+        アプリの **Hiramasa について > この端末を診断** を開き、共有メニューからファイルを保存して、**hiramasa-report.txt** と **diagnostics.txt** をここに添付してください。入っているのは機種、チップ、Android のバージョン、メモリ、ストレージなど端末の情報だけで、個人の情報はありません。インストールが止まった場合は、**install.log** もお願いします。添付したファイルは誰でも見られます。
       placeholder: "On Adreno, please also say if you used a Turnip driver. / Adreno の端末では、Turnip ドライバを使ったかどうかも書いてください。"

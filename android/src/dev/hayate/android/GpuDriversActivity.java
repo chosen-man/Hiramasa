@@ -60,8 +60,6 @@ public final class GpuDriversActivity extends Activity {
         // Installed drivers section
         LinearLayout instHead = sectionHeader(getString(R.string.gpu_section_installed));
         TextView importBtn = Ui.pill(this, R.drawable.ic_import, getString(R.string.gpu_import_btn), false, v -> pickFile());
-        importBtn.setTextSize(12.5f);
-        importBtn.setPadding(Ui.dp(this, 10), Ui.dp(this, 6), Ui.dp(this, 12), Ui.dp(this, 6));
         instHead.addView(importBtn);
         col.addView(instHead);
 
@@ -71,15 +69,13 @@ public final class GpuDriversActivity extends Activity {
         // Online drivers section
         LinearLayout onlineHead = sectionHeader(getString(R.string.gpu_section_online));
         refreshBtn = Ui.pill(this, R.drawable.ic_refresh, getString(R.string.gpu_refresh), false, v -> loadOnline(true));
-        refreshBtn.setTextSize(12.5f);
-        refreshBtn.setPadding(Ui.dp(this, 10), Ui.dp(this, 6), Ui.dp(this, 12), Ui.dp(this, 6));
         onlineHead.addView(refreshBtn);
         col.addView(onlineHead);
 
         onlineSec = Ui.card(this);
         col.addView(onlineSec);
-        onlineStatus = Ui.text(this, getString(R.string.gpu_loading), 12.5f, Ui.DIM);
-        onlineStatus.setPadding(0, Ui.dp(this, 12), 0, 0);
+        onlineStatus = Ui.text(this, getString(R.string.gpu_loading), 14, Ui.DIM);
+        onlineStatus.setPadding(Ui.dp(this, 16), Ui.dp(this, 12), 0, 0);
         col.addView(onlineStatus);
 
         refreshInstalled();
@@ -101,9 +97,9 @@ public final class GpuDriversActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(0, Ui.dp(this, 18), 0, Ui.dp(this, 8));
+        row.setPadding(0, Ui.dp(this, 8), Ui.dp(this, 4), 0);
         TextView h = Ui.heading(this, label);
-        h.setPadding(Ui.dp(this, 6), 0, Ui.dp(this, 6), 0);
+        h.setPadding(Ui.dp(this, 16), 0, Ui.dp(this, 8), 0);
         row.addView(h, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         return row;
     }
@@ -159,32 +155,29 @@ public final class GpuDriversActivity extends Activity {
                            View.OnClickListener onUse, View.OnClickListener onDelete) {
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(0, Ui.dp(this, 13), 0, Ui.dp(this, 13));
+        row.setPadding(0, Ui.dp(this, 12), 0, Ui.dp(this, 12));
         row.setBackground(Ui.pressable(this));
         row.setOnClickListener(onUse);
 
         LinearLayout info = new LinearLayout(this);
         info.setOrientation(LinearLayout.VERTICAL);
-        TextView t = Ui.text(this, title, 14.5f, Ui.TEXT);
-        t.setTypeface(active ? Typeface.DEFAULT_BOLD : Ui.medium());
+        TextView t = Ui.text(this, title, 16, Ui.TEXT);
         info.addView(t);
         if (sub != null && !sub.isEmpty()) {
-            TextView s = Ui.text(this, sub, 12, Ui.DIM);
+            TextView s = Ui.text(this, sub, 14, Ui.DIM);
             s.setPadding(0, Ui.dp(this, 2), 0, 0);
             info.addView(s);
         }
         row.addView(info, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
 
         if (active) {
-            TextView tag = Ui.statusTag(this, getString(R.string.gpu_active_badge), Ui.GOOD);
+            TextView tag = Ui.badge(this, getString(R.string.gpu_active_badge), Ui.Tone.GREEN);
             LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             bp.leftMargin = Ui.dp(this, 10);
             row.addView(tag, bp);
         } else {
             TextView use = Ui.pill(this, getString(R.string.gpu_use), false, onUse);
-            use.setPadding(Ui.dp(this, 12), Ui.dp(this, 6), Ui.dp(this, 12), Ui.dp(this, 6));
-            use.setTextSize(12.5f);
             LinearLayout.LayoutParams up = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             up.leftMargin = Ui.dp(this, 10);
@@ -193,12 +186,12 @@ public final class GpuDriversActivity extends Activity {
 
         if (canDelete && onDelete != null) {
             FrameLayout delBtn = new FrameLayout(this);
-            int sz = Ui.dp(this, 36);
+            int sz = Ui.dp(this, 48);
             LinearLayout.LayoutParams dp = new LinearLayout.LayoutParams(sz, sz);
             dp.leftMargin = Ui.dp(this, 6);
-            delBtn.setBackground(Ui.pressable(this));
+            delBtn.setBackground(Ui.rippleRound(0, Ui.RIPPLE, Ui.FULL));
             delBtn.setContentDescription(getString(R.string.gpu_delete));
-            ImageView trash = Ui.icon(this, R.drawable.ic_trash, 17, Ui.BAD);
+            ImageView trash = Ui.icon(this, R.drawable.ic_trash, 17, Ui.DIM);
             delBtn.addView(trash, new FrameLayout.LayoutParams(Ui.dp(this, 17), Ui.dp(this, 17), Gravity.CENTER));
             delBtn.setOnClickListener(onDelete);
             row.addView(delBtn, dp);
@@ -299,42 +292,25 @@ public final class GpuDriversActivity extends Activity {
     private View onlineRow(GpuDrivers.OnlineDriver d) {
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(0, Ui.dp(this, 13), 0, Ui.dp(this, 13));
+        row.setPadding(0, Ui.dp(this, 12), 0, Ui.dp(this, 12));
 
         LinearLayout info = new LinearLayout(this);
         info.setOrientation(LinearLayout.VERTICAL);
-        TextView title = Ui.text(this, d.title, 14, Ui.TEXT);
-        title.setTypeface(Ui.medium());
+        TextView title = Ui.text(this, d.title, 16, Ui.TEXT);
         info.addView(title);
 
-        LinearLayout metaRow = new LinearLayout(this);
-        metaRow.setOrientation(LinearLayout.HORIZONTAL);
-        metaRow.setGravity(Gravity.CENTER_VERTICAL);
-        metaRow.setPadding(0, Ui.dp(this, 3), 0, 0);
-        if (d.recommended) {
-            TextView rec = Ui.statusTag(this, getString(R.string.gpu_recommended_badge), Ui.GOOD);
-            LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            rp.rightMargin = Ui.dp(this, 8);
-            metaRow.addView(rec, rp);
-        }
-        metaRow.addView(Ui.tnum(Ui.text(this, d.notes, 12, Ui.DIM)));
-        info.addView(metaRow);
+        info.addView(Ui.tnum(Ui.text(this, (d.recommended ? getString(R.string.gpu_recommended_badge) + " · " : "") + d.notes, 14, Ui.DIM)));
         row.addView(info, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
 
         boolean already = GpuDrivers.findInstalled(this, d.id) != null;
-        boolean primaryBtn = false; /* one coral action a screen: these are many */
         TextView btn = Ui.pill(this,
             already ? R.drawable.ic_check : R.drawable.ic_download,
             already ? getString(R.string.gpu_installed_badge) : getString(R.string.gpu_download),
-            primaryBtn, null);
-        btn.setPadding(Ui.dp(this, 10), Ui.dp(this, 7), Ui.dp(this, 12), Ui.dp(this, 7));
-        btn.setTextSize(12.5f);
+            false, null);
         if (already) btn.setAlpha(0.55f);
         btn.setOnClickListener(v -> {
             btn.setEnabled(false);
-            int fg = primaryBtn ? Ui.PRIMARY_FG : Ui.TEXT;
-            Ui.setLeadingIcon(this, btn, R.drawable.ic_download, 14, fg, 6);
+            Ui.setLeadingIcon(this, btn, R.drawable.ic_download, 18, Ui.PRIMARY, 8);
             btn.setText(getString(R.string.gpu_downloading, 0));
             io.execute(() -> {
                 try {
@@ -342,10 +318,8 @@ public final class GpuDriversActivity extends Activity {
                         main.post(() -> btn.setText(getString(R.string.gpu_downloading, pct))));
                     main.post(() -> {
                         if (isFinishing() || isDestroyed()) return;
-                        btn.setBackground(Ui.rippleFlat(Ui.SURFACE, Ui.RIPPLE_LIGHT));
-                        btn.setTextColor(Ui.TEXT);
                         btn.setText(R.string.gpu_installed_badge);
-                        Ui.setLeadingIcon(this, btn, R.drawable.ic_check, 14, Ui.TEXT, 6);
+                        Ui.setLeadingIcon(this, btn, R.drawable.ic_check, 18, Ui.PRIMARY, 8);
                         btn.setAlpha(0.55f);
                         btn.setEnabled(true);
                         Toast.makeText(this, getString(R.string.gpu_download_ok, inst.displayTitle()), Toast.LENGTH_SHORT).show();

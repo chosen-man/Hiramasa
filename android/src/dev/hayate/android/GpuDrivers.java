@@ -223,12 +223,12 @@ final class GpuDrivers {
     /** A card with the warning: a title in the warning color, then the text. */
     static android.widget.LinearLayout warningCard(Context c, String body) {
         android.widget.LinearLayout card = Ui.card(c);
-        card.setPadding(Ui.dp(c, 16), Ui.dp(c, 14), Ui.dp(c, 16), Ui.dp(c, 14));
-        android.widget.TextView t = Ui.text(c, c.getString(R.string.vk_old_title), 15, Ui.WARN);
-        t.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        card.setPadding(Ui.dp(c, 16), Ui.dp(c, 16), Ui.dp(c, 16), Ui.dp(c, 16));
+        android.widget.TextView t = Ui.text(c, c.getString(R.string.vk_old_title), 16, Ui.WARN);
+        t.setTypeface(Ui.medium());
         card.addView(t);
-        android.widget.TextView b = Ui.text(c, body, 13.5f, Ui.DIM);
-        b.setPadding(0, Ui.dp(c, 6), 0, 0);
+        android.widget.TextView b = Ui.text(c, body, 14, Ui.DIM);
+        b.setPadding(0, Ui.dp(c, 4), 0, 0);
         card.addView(b);
         return card;
     }
@@ -665,7 +665,7 @@ final class GpuDrivers {
         c.setConnectTimeout(10_000);
         c.setReadTimeout(20_000);
         c.setInstanceFollowRedirects(true);
-        c.setRequestProperty("User-Agent", "Hamachi-emu/1.0");
+        c.setRequestProperty("User-Agent", "Hiramasa/1.0");
         c.setRequestProperty("Accept", "application/vnd.github+json, */*");
         return c;
     }

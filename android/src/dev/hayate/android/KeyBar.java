@@ -69,7 +69,7 @@ final class KeyBar extends HorizontalScrollView {
         t.setBackground(keyBackground(false));
         t.setFocusable(false);
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
-        p.rightMargin = Ui.dp(c, 3);
+        p.rightMargin = Ui.dp(c, 4);
         row.addView(t, p);
         return t;
     }
@@ -84,12 +84,12 @@ final class KeyBar extends HorizontalScrollView {
     }
 
     private static Drawable keyBackground(boolean on) {
-        if (on) return Ui.rippleFlat(Ui.PRIMARY_BG, Ui.RIPPLE_DARK);
-        return Ui.rippleFlat(Ui.CARD_ALT, Ui.RIPPLE_LIGHT);
+        if (on) return Ui.rippleRound(Ui.PRIMARY, Ui.rippleOn(Ui.ON_PRIMARY), Ui.SMALL);
+        return Ui.rippleRound(Ui.CARD_ALT, Ui.RIPPLE, Ui.SMALL);
     }
 
     static void flash(android.view.View v) {
-        v.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Ui.PRIMARY_BG));
+        v.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Ui.PRIMARY));
         v.setBackgroundTintMode(android.graphics.PorterDuff.Mode.SRC_IN);
         v.removeCallbacks((Runnable) v.getTag(R.id.flash_end));
         Runnable end = () -> v.setBackgroundTintList(null);
@@ -112,7 +112,7 @@ final class KeyBar extends HorizontalScrollView {
         for (int i = 0; i < mods.size(); i++) {
             boolean on = Keys.sticky.contains(modCodes.get(i));
             mods.get(i).setBackground(keyBackground(on));
-            mods.get(i).setTextColor(on ? Ui.PRIMARY_FG : Ui.TEXT);
+            mods.get(i).setTextColor(on ? Ui.ON_PRIMARY : Ui.TEXT);
         }
     }
 }

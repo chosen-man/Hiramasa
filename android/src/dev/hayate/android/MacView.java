@@ -399,6 +399,14 @@ final class MacView extends SurfaceView {
         pointerTo(Math.max(0, Math.min(macW - 1, x)), Math.max(0, Math.min(macH - 1, y)));
     }
 
+    int pointerX() {
+        return pointerMacX;
+    }
+
+    int pointerY() {
+        return pointerMacY;
+    }
+
     private void pointerTo(int x, int y) {
         pointerMacX = x;
         pointerMacY = y;

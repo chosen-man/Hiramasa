@@ -132,7 +132,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         bootPanel.addView(bootTitle);
 
         bootSpinner = new ProgressBar(this);
-        bootSpinner.setIndeterminateTintList(ColorStateList.valueOf(Ui.PRIMARY_BG));
+        bootSpinner.setIndeterminateTintList(ColorStateList.valueOf(Ui.PRIMARY));
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(Ui.dp(this, 32), Ui.dp(this, 32));
         sp.topMargin = Ui.dp(this, 16);
         sp.bottomMargin = Ui.dp(this, 14);
@@ -225,7 +225,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         start();
     }
 
-    /** Flat sharp translucent floating dock for keyboard & session menu icons. */
+    /** A translucent dock with the keyboard and session menu buttons. */
     private LinearLayout buildControlDock() {
         LinearLayout dock = new LinearLayout(this) {
             @Override
@@ -236,13 +236,14 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         };
         dock.setOrientation(LinearLayout.HORIZONTAL);
         dock.setGravity(Gravity.CENTER_VERTICAL);
-        dock.setBackground(Ui.round(0x99101320, 14));
+        dock.setBackground(Ui.round(0x99101319, Ui.FULL));
+        dock.setClipToOutline(true);
         dock.setFocusable(false);
 
         dock.addView(dockButton(R.drawable.ic_keyboard, getString(R.string.menu_keyboard), v -> display.toggleKeyboard()));
 
         View div = new View(this);
-        div.setBackgroundColor(Ui.BORDER);
+        div.setBackgroundColor(0x40ffffff);
         dock.addView(div, new LinearLayout.LayoutParams(1, Ui.dp(this, 20)));
 
         dock.addView(dockButton(R.drawable.ic_menu, getString(R.string.menu_button), v -> menu()));
@@ -275,7 +276,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         FrameLayout btn = new FrameLayout(this);
         int w = Ui.dp(this, 42), h = Ui.dp(this, 38);
         btn.setLayoutParams(new LinearLayout.LayoutParams(w, h));
-        btn.setBackground(Ui.pressable(this));
+        btn.setBackground(Ui.rippleRound(0, Ui.RIPPLE, 0));
         btn.setContentDescription(desc);
         btn.setFocusable(false);
         ImageView iv = Ui.icon(this, iconRes, 18, Ui.TEXT);
@@ -660,7 +661,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
             suspendTitle.setGravity(Gravity.CENTER);
             suspendPanel.addView(suspendTitle);
             ProgressBar spin = new ProgressBar(this);
-            spin.setIndeterminateTintList(ColorStateList.valueOf(Ui.PRIMARY_BG));
+            spin.setIndeterminateTintList(ColorStateList.valueOf(Ui.PRIMARY));
             LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(Ui.dp(this, 32), Ui.dp(this, 32));
             sp.topMargin = Ui.dp(this, 16);
             suspendPanel.addView(spin, sp);
@@ -859,10 +860,11 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
             if (knob != null && knob.indexOf('=') > 0) {
                 try {
                     int r = Native.knob(knob.substring(0, knob.indexOf('=')), Integer.parseInt(knob.substring(knob.indexOf('=') + 1).trim()));
-                    android.util.Log.i("Hamachi", "knob " + knob + (r != 0 ? " set" : " unknown"));
+                    android.util.Log.i("Hiramasa", "knob " + knob + (r != 0 ? " set" : " unknown"));
                 } catch (NumberFormatException ignored) {
                 }
             }
+            if (in.getStringExtra("play") != null) Replay.play(display, in.getStringExtra("play"));
             if (in.hasExtra("px")) display.pointerAt(in.getIntExtra("px", 0), in.getIntExtra("py", 0));
             // At the pointer: --ez click true, --ez button true|false (held, for a drag), --ei wheel n.
             if (in.getBooleanExtra("click", false)) {

@@ -24,7 +24,7 @@ import java.util.Map;
  * of Apple's download links, kept in the app's files for the next time.
  */
 final class Catalog {
-    /** Builds Hamachi is tested with. */
+    /** Builds Hiramasa is tested with. */
     private static final String[] TESTED = {"25G83", "26B123"};
     private static final String SOURCE = "https://api.ipsw.me/v4/device/VirtualMac2,1?type=ipsw";
 

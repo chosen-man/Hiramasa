@@ -42,26 +42,70 @@ import android.widget.Switch;
 import android.widget.TextView;
 
 /**
- * Hamachi's look, from its icon: an indigo (ai-iro) night behind a yellowtail nigiri. Deep indigo pages,
- * rounded grouped cards (at home beside One UI's settings), warm rice-white text and a coral accent for the
- * one main action on a screen, the sliders and the switches.
+ * Hiramasa's look, after Android's design guide (developer.android.com/design/ui/mobile): quiet surfaces, one
+ * accent (the icon's navy, by its tones) for what can be pressed or is chosen, and a few soft tones on small things
+ * only: a macOS version's number, a state, a row's icon, the button for a new Mac (the icon's fish). Lists of a
+ * label with supporting text, 8 dp steps, Material's corners.
  */
 final class Ui {
-    // The palette: dark (indigo night) or light (rice paper), chosen by applyTheme before a screen is built.
-    static int PAGE, SURFACE, CARD, CARD_ALT, CARD_PRESSED, BORDER, HAIRLINE;
-    /** A chosen option among several (segments, chips): lighter indigo, not the coral of the main action. */
-    static int SELECTED;
+    // Colours by role (Material 3's roles in brackets), dark or light: chosen by applyTheme before a screen is built.
+    /** The page [surface container], its cards [surface], and controls on a card [surface container high]. */
+    static int PAGE, SURFACE, CARD_ALT;
+    static int HAIRLINE;
+    /** Text [on surface], supporting text [on surface variant], and what matters least. */
     static int TEXT, DIM, FAINT;
-    static int PRIMARY_BG, PRIMARY_FG;
-    static int ACCENT, GOOD, WARN, BAD, BAD_SOFT;
-    /** Ripples on cards and pages (RIPPLE_LIGHT) and on the coral main action (RIPPLE_DARK). */
-    static int RIPPLE_LIGHT, RIPPLE_DARK = 0x26000000;
-    /** Switch and slider tracks when off, and a switch's thumb when off. */
-    static int TRACK, THUMB_OFF;
-    static int ZONE_GREEN, ZONE_YELLOW, ZONE_RED;
+    /** The accent [primary], as a fill or as text; and what is written on it. */
+    static int PRIMARY, ON_PRIMARY;
+    /** A chosen option, a badge, a second button, the rest of a slider's track [secondary container]. */
+    static int SELECTED, ON_SELECTED;
+    /** With a meaning only: caution, danger [error]. */
+    static int WARN, BAD;
+    static int RIPPLE;
+    /** A switch that is off: its track's edge and its thumb [outline]. */
+    static int OUTLINE;
     static boolean dark = true;
 
-    static final int THEME_SYSTEM = 0, THEME_DARK = 1, THEME_LIGHT = 2;
+    /** Soft tones, each a fill and what is written on it. A tone never says something alone: words stand with it. */
+    enum Tone {
+        BLUE(0xffd9e2f8, 0xff142449, 0xff35415f, 0xffdce4ff),
+        TEAL(0xffc6e9ee, 0xff00363e, 0xff1f4c55, 0xffc4eff6),
+        GREEN(0xffd0ebcf, 0xff12391b, 0xff2b4e33, 0xffcdeecd),
+        AMBER(0xfffbe3b4, 0xff432d00, 0xff5a4517, 0xffffe4b0),
+        SALMON(0xffffd9d0, 0xff5c1a0d, 0xff6e382b, 0xffffdbd2),
+        PURPLE(0xffe9ddfa, 0xff34185b, 0xff4b3b67, 0xffecdfff),
+        RED(0xffffdad6, 0xff8c1015, 0xff6b2a28, 0xffffdad6);
+
+        private final int light, onLight, night, onNight;
+
+        Tone(int light, int onLight, int night, int onNight) {
+            this.light = light;
+            this.onLight = onLight;
+            this.night = night;
+            this.onNight = onNight;
+        }
+
+        int fill() {
+            return dark ? night : light;
+        }
+
+        int on() {
+            return dark ? onNight : onLight;
+        }
+
+        /** A macOS version's own, the same wherever its number stands. */
+        static Tone ofMac(int major) {
+            switch (major) {
+                case 26: return TEAL;
+                case 15: return GREEN;
+                case 14: return AMBER;
+                case 13: return SALMON;
+                case 12: return PURPLE;
+                default: return BLUE;
+            }
+        }
+    }
+
+        static final int THEME_SYSTEM = 0, THEME_DARK = 1, THEME_LIGHT = 2;
 
     static {
         palette(true);
@@ -70,24 +114,20 @@ final class Ui {
     private static void palette(boolean d) {
         dark = d;
         if (d) {
-            PAGE = 0xff0c0f1a; SURFACE = 0xff161b2b; CARD_ALT = 0xff1f2538; CARD_PRESSED = 0xff262e45;
-            BORDER = 0xff2b3349; HAIRLINE = 0xff232a3e; SELECTED = 0xff3a4566;
-            TEXT = 0xfff3f1ec; DIM = 0xff9ca2b4; FAINT = 0xff6a7189;
-            PRIMARY_BG = 0xfff28c7c; PRIMARY_FG = 0xff2a100c;
-            ACCENT = 0xff86aefc; GOOD = 0xff4fd18b; WARN = 0xfff5b851; BAD = 0xffff6b63; BAD_SOFT = 0xff35181c;
-            RIPPLE_LIGHT = 0x22ffffff; TRACK = 0xff2c3550; THUMB_OFF = 0xffb8bdcc;
+            PAGE = 0xff101319; SURFACE = 0xff1b1f27; CARD_ALT = 0xff2a2f3a; HAIRLINE = 0xff2a2f3a;
+            TEXT = 0xffe4e6ed; DIM = 0xffbfc4d1; FAINT = 0xff9298a7;
+            PRIMARY = 0xffb5c5f5; ON_PRIMARY = 0xff182a54;
+            SELECTED = 0xff35415f; ON_SELECTED = 0xffdce4ff;
+            WARN = 0xfff0be6c; BAD = 0xffffb4ab;
+            RIPPLE = 0x22ffffff; OUTLINE = 0xff8b91a0;
         } else {
-            PAGE = 0xfff4f3ef; SURFACE = 0xffffffff; CARD_ALT = 0xffecebe6; CARD_PRESSED = 0xffe2e1da;
-            BORDER = 0xffdcdbd4; HAIRLINE = 0xffe9e8e2; SELECTED = 0xffd9def0;
-            TEXT = 0xff171a26; DIM = 0xff5d6273; FAINT = 0xff8d92a1;
-            PRIMARY_BG = 0xffe8705e; PRIMARY_FG = 0xffffffff;
-            ACCENT = 0xff2f62d0; GOOD = 0xff1d9655; WARN = 0xffb77708; BAD = 0xffd6362d; BAD_SOFT = 0xfffbe6e4;
-            RIPPLE_LIGHT = 0x1a000000; TRACK = 0xffd4d6de; THUMB_OFF = 0xffffffff;
+            PAGE = 0xfff0f2f7; SURFACE = 0xffffffff; CARD_ALT = 0xffe7eaf1; HAIRLINE = 0xffe4e7ee;
+            TEXT = 0xff191c23; DIM = 0xff464c59; FAINT = 0xff686e7c;
+            PRIMARY = 0xff2b4275; ON_PRIMARY = 0xffffffff;
+            SELECTED = 0xffd9e2f8; ON_SELECTED = 0xff142449;
+            WARN = 0xff855300; BAD = 0xffba1a1a;
+            RIPPLE = 0x1a000000; OUTLINE = 0xff757b8a;
         }
-        CARD = SURFACE;
-        ZONE_GREEN = GOOD;
-        ZONE_YELLOW = WARN;
-        ZONE_RED = BAD;
     }
 
     /** The theme the user chose (Settings, from Home): system, dark or light. */
@@ -113,12 +153,21 @@ final class Ui {
         palette(d);
     }
 
-    /** Corner radii (dp): cards, buttons and tiles, small controls; PILL makes a capsule. */
-    static final float R_CARD = 20, R_BUTTON = 14, R_SMALL = 10, PILL = 999;
+    /** Corners (dp), after Material's shape scale. Fully round: buttons, switches, bars, a choice's items. */
+    static final float FULL = 100;
+    /** Dialogs and menus. */
+    static final float SHEET = 28;
+    /** Cards, and the button that floats. */
+    static final float CARD = 16;
+    /** Pictures and tiles inside a card. */
+    static final float TILE = 12;
+    /** Badges, keys, the performance overlay. */
+    static final float SMALL = 8;
 
     private static final Object CARD_TAG = new Object();
 
-    private static final Typeface MEDIUM = Typeface.create("sans-serif-medium", Typeface.NORMAL);
+    private static final Typeface MEDIUM = Typeface.create(Typeface.DEFAULT, 500, false);
+    private static final Typeface HEAVY = Typeface.create(Typeface.DEFAULT, 700, false);
 
     private Ui() {}
 
@@ -128,6 +177,11 @@ final class Ui {
 
     static Typeface medium() {
         return MEDIUM;
+    }
+
+    /** Names and headings. */
+    static Typeface heavy() {
+        return HEAVY;
     }
 
     /** System bars in the page's colour, with dark icons on a light page and light icons on a dark one. */
@@ -162,37 +216,9 @@ final class Ui {
         return d;
     }
 
-    /** A filled shape (rounded, R_BUTTON) for chips, badges and selections. */
-    static Drawable flat(int color) {
-        return round(color, R_SMALL);
-    }
-
-    /** A pressable filled shape, rounded (R_BUTTON); with no fill, a plain rectangle (rows inside cards). */
-    static Drawable rippleFlat(int fill, int rippleColor) {
-        return fill != 0 ? rippleRound(fill, rippleColor, R_BUTTON)
-            : new RippleDrawable(ColorStateList.valueOf(rippleColor), null, new ColorDrawable(0xffffffff));
-    }
-
+    /** A pressable filled shape; with no fill (0), only the press shows. */
     static Drawable rippleRound(int fill, int rippleColor, float radiusDp) {
-        return new RippleDrawable(ColorStateList.valueOf(rippleColor), round(fill, radiusDp), round(0xffffffff, radiusDp));
-    }
-
-    /** A selected tile: the fill with a coral ring. */
-    static Drawable selected(int fill) {
-        return outline(fill, PRIMARY_BG, 2, R_BUTTON);
-    }
-
-    static Drawable bottomAccent(Context c, int bg, int accentColor, int thicknessDp) {
-        return selected(bg);
-    }
-
-    static Drawable bottomHairline(int bg, int lineColor) {
-        LayerDrawable ld = new LayerDrawable(new Drawable[] {
-            new ColorDrawable(lineColor),
-            new ColorDrawable(bg)
-        });
-        ld.setLayerInset(1, 0, 0, 0, 1);
-        return ld;
+        return new RippleDrawable(ColorStateList.valueOf(rippleColor), fill != 0 ? round(fill, radiusDp) : null, round(0xffffffff, radiusDp));
     }
 
     static Drawable topHairline(int bg, int lineColor) {
@@ -204,8 +230,9 @@ final class Ui {
         return ld;
     }
 
+    /** A row in a card. */
     static Drawable pressable(Context c) {
-        return rippleFlat(0, RIPPLE_LIGHT);
+        return rippleRound(0, RIPPLE, SMALL);
     }
 
     static View divider(Context c) {
@@ -225,13 +252,27 @@ final class Ui {
         return iv;
     }
 
-    /** A small status chip: the colour's text on a faint wash of it. */
-    static TextView statusTag(Context c, String label, int color) {
-        TextView t = text(c, label, 12, color);
+    /** What something is, in a word or two on a soft tone: running, in use, verified. */
+    static TextView badge(Context c, String label, Tone tone) {
+        TextView t = text(c, label, 12, tone.on());
         t.setTypeface(MEDIUM);
         t.setLineSpacing(0, 1f);
-        t.setPadding(dp(c, 9), dp(c, 3), dp(c, 9), dp(c, 4));
-        t.setBackground(round((color & 0x00ffffff) | 0x24000000, PILL));
+        t.setPadding(dp(c, 10), dp(c, 3), dp(c, 10), dp(c, 4));
+        t.setBackground(round(tone.fill(), SMALL));
+        return t;
+    }
+
+    /** A macOS version's number as a small picture in its tone. */
+    static TextView version(Context c, int major, int sizeDp) {
+        Tone tone = Tone.ofMac(major);
+        TextView t = text(c, major > 0 ? String.valueOf(major) : "?", sizeDp * 0.44f, tone.on());
+        t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, sizeDp * 0.44f);
+        t.setTypeface(HEAVY);
+        t.setLetterSpacing(-0.03f);
+        t.setLineSpacing(0, 1f);
+        t.setGravity(Gravity.CENTER);
+        t.setBackground(round(tone.fill(), TILE));
+        t.setLayoutParams(new LinearLayout.LayoutParams(dp(c, sizeDp), dp(c, sizeDp)));
         return t;
     }
 
@@ -240,128 +281,139 @@ final class Ui {
         return tv;
     }
 
-    /** A screen: optional flat top bar with 1px bottom hairline + centered 720dp scrolling column. */
+    /** A screen: its bar (Back and the title; on Home the title alone), and a scrolling column of a readable width. */
     static final class Page {
         final ScrollView scroll;
         final LinearLayout column;
         final TextView titleView;
+        /** Null without a subtitle. */
         final TextView subtitleView;
-
-        Page(Activity a, String title, String subtitle) {
-            this(a, title, subtitle, false);
-        }
+        /** Beside the title, at its end: an action of the whole screen. */
+        final LinearLayout bar;
+        private final Activity a;
+        private final FrameLayout frame;
+        private final LinearLayout root;
+        private final boolean narrow;
+        private int maxDp = 640;
+        private View fab, footer;
 
         Page(Activity a, String title, String subtitle, boolean showBack) {
+            this.a = a;
             applyTheme(a);
-            styleWindow(a, PAGE);
-            LinearLayout root = new LinearLayout(a);
+            root = new LinearLayout(a);
             root.setOrientation(LinearLayout.VERTICAL);
             root.setBackgroundColor(PAGE);
+            narrow = !showBack;
 
-            TextView tvTitle = null;
-            TextView tvSub = null;
-
+            bar = new LinearLayout(a);
+            bar.setGravity(Gravity.CENTER_VERTICAL);
+            bar.setMinimumHeight(dp(a, 64));
             if (showBack) {
-                FrameLayout barCenter = new FrameLayout(a);
-                barCenter.setBackgroundColor(PAGE);
-
-                LinearLayout bar = new LinearLayout(a);
-                bar.setOrientation(LinearLayout.HORIZONTAL);
-                bar.setGravity(Gravity.CENTER_VERTICAL);
-                bar.setMinimumHeight(dp(a, 54));
-                bar.setPadding(dp(a, 10), dp(a, 8), dp(a, 20), dp(a, 8));
-
-                FrameLayout backBtn = new FrameLayout(a);
-                backBtn.setBackground(pressable(a));
-                backBtn.setContentDescription(a.getString(R.string.nav_back));
-                backBtn.addView(icon(a, R.drawable.ic_back, 20, TEXT),
-                    new FrameLayout.LayoutParams(dp(a, 20), dp(a, 20), Gravity.CENTER));
-                backBtn.setOnClickListener(v -> a.onBackPressed());
-                bar.addView(backBtn, new LinearLayout.LayoutParams(dp(a, 40), dp(a, 40)));
-
-                LinearLayout titleWrap = new LinearLayout(a);
-                titleWrap.setOrientation(LinearLayout.VERTICAL);
-                titleWrap.setPadding(dp(a, 6), 0, 0, 0);
-                if (title != null) {
-                    tvTitle = text(a, title, 19, TEXT);
-                    tvTitle.setTypeface(Typeface.DEFAULT_BOLD);
-                    tvTitle.setLetterSpacing(-0.015f);
-                    tvTitle.setSingleLine(true);
-                    tvTitle.setEllipsize(TextUtils.TruncateAt.END);
-                    titleWrap.addView(tvTitle);
-                }
-                if (subtitle != null) {
-                    tvSub = text(a, subtitle, 12, DIM);
-                    tvSub.setSingleLine(true);
-                    tvSub.setEllipsize(TextUtils.TruncateAt.END);
-                    titleWrap.addView(tvSub);
-                }
-                bar.addView(titleWrap, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-
-                barCenter.addView(bar, new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL));
-                barCenter.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-                    int max = dp(a, 720), w = r - l;
-                    int side = Math.max(dp(a, 20), (w - max) / 2);
-                    int left = Math.max(dp(a, 10), side - dp(a, 10));
-                    if (bar.getPaddingLeft() != left || bar.getPaddingRight() != side) {
-                        bar.setPadding(left, bar.getPaddingTop(), side, bar.getPaddingBottom());
-                    }
-                });
-                root.addView(barCenter);
+                View back = iconButton(a, R.drawable.ic_back, a.getString(R.string.nav_back), v -> a.onBackPressed());
+                bar.addView(back);
             }
+            LinearLayout names = new LinearLayout(a);
+            names.setOrientation(LinearLayout.VERTICAL);
+            if (showBack) names.setPadding(dp(a, 4), dp(a, 6), 0, dp(a, 6));
+            titleView = text(a, title, showBack ? 22 : 28, TEXT);
+            titleView.setTypeface(HEAVY);
+            titleView.setLetterSpacing(-0.02f);
+            titleView.setSingleLine(true);
+            titleView.setEllipsize(TextUtils.TruncateAt.END);
+            names.addView(titleView);
+            subtitleView = subtitle != null ? text(a, subtitle, 14, DIM) : null;
+            if (subtitle != null) {
+                subtitleView.setSingleLine(true);
+                subtitleView.setEllipsize(TextUtils.TruncateAt.END);
+                names.addView(subtitleView);
+            }
+            bar.addView(names, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+            root.addView(bar);
 
             scroll = new ScrollView(a);
-            scroll.setBackgroundColor(PAGE);
             scroll.setFillViewport(true);
             scroll.setClipToPadding(false);
-
-            FrameLayout center = new FrameLayout(a);
             column = new LinearLayout(a);
             column.setOrientation(LinearLayout.VERTICAL);
-            column.setPadding(dp(a, 20), dp(a, showBack ? 8 : 24), dp(a, 20), dp(a, 36));
-            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL);
-            center.addView(column, lp);
-            center.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-                int max = dp(a, 720), w = r - l;
-                int side = Math.max(dp(a, 20), (w - max) / 2);
-                if (column.getPaddingLeft() != side) {
-                    column.setPadding(side, column.getPaddingTop(), side, column.getPaddingBottom());
-                }
-            });
-            scroll.addView(center);
+            scroll.addView(column);
             root.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+            root.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+                if (r - l != or - ol) margins();
+            });
 
             root.setOnApplyWindowInsetsListener((v, insets) -> {
                 Insets s = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
-                Insets ime = insets.getInsets(WindowInsets.Type.ime());
-                int bottom = Math.max(s.bottom, ime.bottom);
-                v.setPadding(s.left, s.top, s.right, 0);
-                scroll.setPadding(0, 0, 0, bottom);
+                int bottom = Math.max(s.bottom, insets.getInsets(WindowInsets.Type.ime()).bottom);
+                v.setPadding(s.left, s.top, s.right, footer != null ? bottom : 0);
+                scroll.setPadding(0, 0, 0, footer != null ? 0 : bottom);
+                if (fab != null) {
+                    FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) fab.getLayoutParams();
+                    p.setMargins(0, 0, s.right + side(), bottom + dp(a, 16));
+                    fab.setLayoutParams(p);
+                }
                 return insets;
             });
-
-            if (!showBack) {
-                if (title != null) {
-                    tvTitle = text(a, title, 30, TEXT);
-                    tvTitle.setTypeface(Typeface.DEFAULT_BOLD);
-                    tvTitle.setLetterSpacing(-0.02f);
-                    tvTitle.setPadding(dp(a, 4), dp(a, 12), 0, dp(a, 4));
-                    column.addView(tvTitle);
-                }
-                if (subtitle != null) {
-                    tvSub = text(a, subtitle, 13, DIM);
-                    tvSub.setPadding(0, dp(a, 2), 0, 0);
-                    column.addView(tvSub);
-                }
-            }
-
-            titleView = tvTitle;
-            subtitleView = tvSub;
-            a.setContentView(root);
+            frame = new FrameLayout(a);
+            frame.addView(root);
+            a.setContentView(frame);
             styleWindow(a, PAGE);
+            margins();
         }
+
+        /** The margin on each side: 16 dp, 24 on a wide window, and more once the column is wide enough to read. */
+        private int side() {
+            int w = root.getWidth() > 0 ? root.getWidth() : a.getResources().getDisplayMetrics().widthPixels;
+            return Math.max(dp(a, w >= dp(a, 600) ? 24 : 16), (w - dp(a, maxDp)) / 2);
+        }
+
+        private void margins() {
+            int s = side();
+            bar.setPadding(narrow ? s : Math.max(dp(a, 4), s - dp(a, 12)), narrow ? dp(a, 8) : 0, s - (bar.getChildCount() > (narrow ? 1 : 2) ? dp(a, 12) : 0), 0);
+            column.setPadding(s, 0, s, dp(a, fab != null ? 96 : 32));
+            if (footer != null) footer.setPadding(s, dp(a, 12), s, dp(a, 12));
+            root.requestApplyInsets();
+        }
+
+        /** The column's greatest width (dp), 640 unless told otherwise. */
+        void width(int dp) {
+            maxDp = dp;
+            margins();
+        }
+
+        /** An action of the whole screen at the end of its bar. */
+        void action(int iconRes, String what, View.OnClickListener click) {
+            bar.addView(iconButton(a, iconRes, what, click));
+            margins();
+        }
+
+        /** The screen's way to make something new, floating in its lower corner. */
+        void floating(View v) {
+            fab = v;
+            v.setElevation(dp(a, 6));
+            frame.addView(v, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.END));
+            margins();
+        }
+
+        /** The step this screen leads to, always in sight under the column. */
+        void footer(View v) {
+            LinearLayout f = new LinearLayout(a);
+            f.setBackground(topHairline(PAGE, HAIRLINE));
+            f.addView(v, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            root.addView(f);
+            footer = f;
+            margins();
+        }
+    }
+
+    /** An icon to press, 48 dp wide. */
+    static View iconButton(Context c, int iconRes, String what, View.OnClickListener click) {
+        FrameLayout b = new FrameLayout(c);
+        b.setBackground(rippleRound(0, RIPPLE, FULL));
+        b.setContentDescription(what);
+        b.addView(icon(c, iconRes, 24, TEXT), new FrameLayout.LayoutParams(dp(c, 24), dp(c, 24), Gravity.CENTER));
+        b.setOnClickListener(click);
+        b.setLayoutParams(new LinearLayout.LayoutParams(dp(c, 48), dp(c, 48)));
+        return b;
     }
 
     static TextView text(Context c, String s, float sp, int color) {
@@ -375,19 +427,19 @@ final class Ui {
 
     /** A section's label, over its card. */
     static TextView heading(Context c, String s) {
-        TextView t = text(c, s, 13.5f, DIM);
+        TextView t = text(c, s, 14, PRIMARY);
         t.setTypeface(MEDIUM);
-        t.setPadding(dp(c, 6), dp(c, 24), dp(c, 6), dp(c, 9));
+        t.setPadding(dp(c, 16), dp(c, 24), dp(c, 16), dp(c, 8));
         return t;
     }
 
-    /** A rounded group of rows (addRow), with inset dividers between them. */
+    /** A group of rows (addRow), with inset dividers between them. */
     static LinearLayout card(Context c) {
         LinearLayout l = new LinearLayout(c);
         l.setOrientation(LinearLayout.VERTICAL);
-        l.setBackground(round(SURFACE, R_CARD));
+        l.setBackground(round(SURFACE, CARD));
         l.setClipToOutline(true);
-        l.setPadding(dp(c, 16), dp(c, 2), dp(c, 16), dp(c, 2));
+        l.setPadding(dp(c, 16), 0, dp(c, 16), 0);
         l.setTag(CARD_TAG);
         return l;
     }
@@ -414,20 +466,33 @@ final class Ui {
         return iconRow(c, 0, title, value, titleColor, false, click);
     }
 
+    /** The tone behind a row's icon. */
+    private static Tone toneOf(int iconRes, int titleColor) {
+        if (titleColor == BAD || iconRes == R.drawable.ic_trash) return Tone.RED;
+        if (iconRes == R.drawable.ic_gpu) return Tone.PURPLE;
+        if (iconRes == R.drawable.ic_share) return Tone.TEAL;
+        if (iconRes == R.drawable.ic_suspend) return Tone.AMBER;
+        return Tone.BLUE;
+    }
+
     static LinearLayout iconRow(Context c, int iconRes, String title, String value, int titleColor, boolean chevron,
                                 View.OnClickListener click) {
         LinearLayout r = new LinearLayout(c);
         r.setGravity(Gravity.CENTER_VERTICAL);
-        r.setPadding(0, dp(c, 14), 0, dp(c, 14));
-        r.setMinimumHeight(dp(c, 48));
+        r.setPadding(0, dp(c, 12), 0, dp(c, 12));
+        r.setMinimumHeight(dp(c, 56));
         if (iconRes != 0) {
-            ImageView iv = icon(c, iconRes, 18, titleColor);
+            Tone tone = toneOf(iconRes, titleColor);
+            ImageView iv = icon(c, iconRes, 40, tone.on());
+            int in = dp(c, 9);
+            iv.setPadding(in, in, in, in);
+            iv.setBackground(round(tone.fill(), FULL));
+            if (titleColor == FAINT) iv.setAlpha(0.4f);
             LinearLayout.LayoutParams ip = (LinearLayout.LayoutParams) iv.getLayoutParams();
-            ip.rightMargin = dp(c, 12);
+            ip.rightMargin = dp(c, 16);
             r.addView(iv, ip);
         }
-        TextView t = text(c, title, 15, titleColor);
-        t.setTypeface(MEDIUM);
+        TextView t = text(c, title, 16, titleColor);
         r.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         if (value != null) {
             TextView val = text(c, value, 14, DIM);
@@ -440,7 +505,7 @@ final class Ui {
             r.addView(val, vp);
         }
         if (chevron) {
-            ImageView chev = icon(c, R.drawable.ic_chevron_right, 16, FAINT);
+            ImageView chev = icon(c, R.drawable.ic_chevron_right, 20, FAINT);
             LinearLayout.LayoutParams cp = (LinearLayout.LayoutParams) chev.getLayoutParams();
             cp.leftMargin = dp(c, 6);
             r.addView(chev, cp);
@@ -454,27 +519,24 @@ final class Ui {
 
     static void styleSwitch(Switch s, Context c) {
         StateListDrawable track = new StateListDrawable();
-        GradientDrawable on = round(PRIMARY_BG, PILL), off = round(TRACK, PILL);
-        on.setSize(dp(c, 44), dp(c, 26));
-        off.setSize(dp(c, 44), dp(c, 26));
+        GradientDrawable on = round(PRIMARY, FULL), off = outline(CARD_ALT, OUTLINE, 2, FULL);
+        on.setSize(dp(c, 52), dp(c, 32));
+        off.setSize(dp(c, 52), dp(c, 32));
         track.addState(new int[] {android.R.attr.state_checked}, on);
         track.addState(new int[] {}, off);
 
-        GradientDrawable thumbOn = new GradientDrawable(), thumbOff = new GradientDrawable();
-        thumbOn.setShape(GradientDrawable.OVAL);
-        thumbOn.setColor(0xffffffff);
-        thumbOn.setSize(dp(c, 20), dp(c, 20));
-        thumbOff.setShape(GradientDrawable.OVAL);
-        thumbOff.setColor(THUMB_OFF);
-        thumbOff.setSize(dp(c, 20), dp(c, 20));
-        int ins = dp(c, 3);
+        // The thumb is larger when on; the state shows without the colour too.
+        GradientDrawable thumbOn = round(ON_PRIMARY, FULL), thumbOff = round(OUTLINE, FULL);
+        thumbOn.setSize(dp(c, 24), dp(c, 24));
+        thumbOff.setSize(dp(c, 16), dp(c, 16));
         StateListDrawable thumb = new StateListDrawable();
-        thumb.addState(new int[] {android.R.attr.state_checked}, inset(thumbOn, ins));
-        thumb.addState(new int[] {}, inset(thumbOff, ins));
+        thumb.addState(new int[] {android.R.attr.state_checked}, inset(thumbOn, dp(c, 4)));
+        thumb.addState(new int[] {}, inset(thumbOff, dp(c, 8)));
 
         s.setTrackDrawable(track);
         s.setThumbDrawable(thumb);
-        s.setSwitchMinWidth(dp(c, 44));
+        s.setSwitchMinWidth(dp(c, 52));
+        s.setSwitchPadding(dp(c, 16));
     }
 
     /** With room around it. (A Switch shrinks its track to what an InsetDrawable holds, so the thumb would fill it.) */
@@ -492,8 +554,7 @@ final class Ui {
         box.setPadding(0, dp(c, 12), 0, dp(c, 12));
         Switch s = new Switch(c);
         s.setText(title);
-        s.setTextSize(15);
-        s.setTypeface(MEDIUM);
+        s.setTextSize(16);
         s.setTextColor(TEXT);
         s.setChecked(on);
         s.setMinHeight(dp(c, 32));
@@ -501,40 +562,41 @@ final class Ui {
         box.addView(s, new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         if (note != null && !note.isEmpty()) {
-            TextView n = text(c, note, 12.5f, DIM);
-            n.setPadding(0, dp(c, 3), dp(c, 48), 0);
+            TextView n = text(c, note, 14, DIM);
+            n.setPadding(0, dp(c, 2), dp(c, 68), 0);
             box.addView(n);
         }
         addRow(section, box);
         return s;
     }
 
-    static void styleSeekBar(SeekBar bar, Context c, int accentColor) {
-        int h = dp(c, 5);
-        GradientDrawable bg = round(TRACK, PILL);
-        ClipDrawable clip = new ClipDrawable(round(accentColor, PILL), Gravity.START, ClipDrawable.HORIZONTAL);
-        LayerDrawable ld = new LayerDrawable(new Drawable[] {bg, clip});
+    /** A slider: a filled track in {@code active}, an upright handle with a gap around it. */
+    static void styleSeekBar(SeekBar bar, Context c, int active) {
+        ClipDrawable clip = new ClipDrawable(round(active, FULL), Gravity.START, ClipDrawable.HORIZONTAL);
+        LayerDrawable ld = new LayerDrawable(new Drawable[] {round(SELECTED, FULL), clip});
         ld.setId(0, android.R.id.background);
         ld.setId(1, android.R.id.progress);
-        ld.setLayerHeight(0, h);
-        ld.setLayerGravity(0, Gravity.CENTER_VERTICAL);
-        ld.setLayerHeight(1, h);
-        ld.setLayerGravity(1, Gravity.CENTER_VERTICAL);
+        for (int i = 0; i < 2; i++) {
+            ld.setLayerHeight(i, dp(c, 12));
+            ld.setLayerGravity(i, Gravity.CENTER_VERTICAL);
+        }
+        int at = bar.getProgress(), max = bar.getMax();
         bar.setProgressDrawable(ld);
-        bar.setThumb(makeThumb(c, accentColor));
-        bar.setThumbOffset(dp(c, 11));
+        clip.setLevel(max > 0 ? 10000 * at / max : 0);
+        GradientDrawable handle = outline(active, SURFACE, 5, 4.5f);
+        handle.setSize(dp(c, 14), dp(c, 42));
+        bar.setThumb(handle);
+        bar.setThumbOffset(dp(c, 7));
         bar.setSplitTrack(false);
-        bar.setPadding(dp(c, 11), dp(c, 12), dp(c, 11), dp(c, 10));
+        bar.setPadding(dp(c, 7), dp(c, 4), dp(c, 7), dp(c, 4));
     }
 
-    /** A round slider thumb: white with a ring of the colour. */
-    private static Drawable makeThumb(Context c, int color) {
-        GradientDrawable d = new GradientDrawable();
-        d.setShape(GradientDrawable.OVAL);
-        d.setColor(0xffffffff);
-        d.setStroke(dp(c, 4), color);
-        d.setSize(dp(c, 22), dp(c, 22));
-        return d;
+    /** The bar under its label, its track as wide as the text (the handle needs 7 dp more on each side). */
+    private static void addSeekBar(LinearLayout box, SeekBar bar) {
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        p.leftMargin = p.rightMargin = -dp(box.getContext(), 7);
+        box.setClipToPadding(false);
+        box.addView(bar, p);
     }
 
     interface IntText {
@@ -551,23 +613,21 @@ final class Ui {
         Context c = section.getContext();
         LinearLayout box = new LinearLayout(c);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(0, dp(c, 13), 0, dp(c, 8));
+        box.setPadding(0, dp(c, 12), 0, dp(c, 8));
         LinearLayout head = new LinearLayout(c);
         head.setGravity(Gravity.CENTER_VERTICAL);
-        TextView ttl = text(c, title, 15, TEXT);
-        ttl.setTypeface(MEDIUM);
+        TextView ttl = text(c, title, 16, TEXT);
         head.addView(ttl, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        TextView v = tnum(text(c, show.of(value), 14, TEXT));
-        v.setTypeface(MEDIUM);
+        TextView v = tnum(text(c, show.of(value), 14, DIM));
         head.addView(v);
         box.addView(head);
 
         SeekBar bar = new SeekBar(c);
-        styleSeekBar(bar, c, PRIMARY_BG);
         int steps = Math.max(0, (max - min) / step);
         bar.setMax(Math.max(1, steps));
         bar.setEnabled(steps > 0);
         bar.setProgress(steps > 0 ? Math.max(0, Math.min(steps, (value - min) / step)) : 0);
+        styleSeekBar(bar, c, PRIMARY);
         bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar s, int p, boolean user) {
@@ -583,146 +643,86 @@ final class Ui {
             @Override
             public void onStopTrackingTouch(SeekBar s) {}
         });
-        box.addView(bar);
+        addSeekBar(box, bar);
         addRow(section, box);
         return box;
-    }
-
-    static int zoneColor(int zone) {
-        return zone == Machines.ZONE_SAFE ? ZONE_GREEN : zone == Machines.ZONE_CAUTION ? ZONE_YELLOW : ZONE_RED;
     }
 
     static String gb(int mb) {
         return mb % 1024 == 0 ? mb / 1024 + " GB" : String.format(java.util.Locale.US, "%.1f GB", mb / 1024.0);
     }
 
-    /**
-     * Minimal zone-coloured memory slider: crisp 3-zone flat track and value coloured by zone
-     * ("4 GB / 12 GB"), with no wordy legend or explanatory paragraphs.
-     */
+    /** The Mac's memory: a slider whose colour and note say when that is much, or too much, for this phone. */
     static void memoryRow(LinearLayout section, String title, int value, IntSink sink) {
         Context c = section.getContext();
         final int min = Machines.MIN_RAM_MB, max = Machines.maxRamMb(c), step = 512;
-        final int safe = Machines.safeRamMb(c), caution = Machines.cautionRamMb(c);
-        final int nominalGb = Machines.nominalRamGb(c);
-        final int steps = Math.max(0, (max - min) / step);
-
+        int steps = Math.max(0, (max - min) / step);
         LinearLayout box = new LinearLayout(c);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(0, dp(c, 13), 0, dp(c, 10));
+        box.setPadding(0, dp(c, 12), 0, dp(c, 12));
 
         LinearLayout head = new LinearLayout(c);
         head.setGravity(Gravity.CENTER_VERTICAL);
-        TextView ttl = text(c, title, 15, TEXT);
-        ttl.setTypeface(MEDIUM);
-        head.addView(ttl, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-
-        TextView v = tnum(text(c, gb(value), 14, TEXT));
-        v.setTypeface(Typeface.DEFAULT_BOLD);
+        head.addView(text(c, title, 16, TEXT), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        TextView v = tnum(text(c, "", 14, DIM));
         head.addView(v);
-        TextView cap = tnum(text(c, " / " + nominalGb + " GB", 12.5f, FAINT));
-        head.addView(cap);
         box.addView(head);
-
-        if (steps == 0) {
-            v.setText(gb(min));
-            v.setTextColor(ZONE_GREEN);
-            addRow(section, box);
-            return;
-        }
-
+        TextView note = text(c, "", 14, DIM);
         SeekBar bar = new SeekBar(c);
-        float span = Math.max(1, max - min);
-        float fSafe = Math.max(0f, Math.min(1f, (safe - min) / span));
-        float fCaution = Math.max(fSafe, Math.min(1f, (caution - min) / span));
-        bar.setProgressDrawable(new Drawable() {
-            final Paint p = new Paint();
-
-            @Override
-            public void draw(Canvas cv) {
-                Rect b = getBounds();
-                float h = dp(c, 5), y = b.centerY() - h / 2, w = b.width(), x0 = b.left;
-                float gap = dp(c, 3);
-                float[] ends = {fSafe, fCaution, 1f};
-                int[] cols = {ZONE_GREEN, ZONE_YELLOW, ZONE_RED};
-                float from = 0;
-                for (int i = 0; i < 3; i++) {
-                    if (ends[i] <= from) continue;
-                    float l = x0 + from * w + (from > 0 ? gap * 0.5f : 0f);
-                    float r = x0 + ends[i] * w - (ends[i] < 1f ? gap * 0.5f : 0f);
-                    if (r > l) {
-                        p.setColor((cols[i] & 0x00ffffff) | 0xb0000000);
-                        p.setAntiAlias(true);
-                        cv.drawRoundRect(l, y, r, y + h, h / 2, h / 2, p);
-                    }
-                    from = ends[i];
-                }
-            }
-
-            @Override
-            public void setAlpha(int a) {}
-
-            @Override
-            public void setColorFilter(ColorFilter f) {}
-
-            @Override
-            public int getOpacity() {
-                return PixelFormat.TRANSLUCENT;
-            }
-        });
-        bar.setThumbOffset(dp(c, 11));
-        bar.setSplitTrack(false);
-        bar.setPadding(dp(c, 11), dp(c, 12), dp(c, 11), dp(c, 10));
-        bar.setMax(steps);
+        bar.setMax(Math.max(1, steps));
         bar.setProgress(Math.max(0, Math.min(steps, (value - min) / step)));
-
+        final int[] zone = {-1};
         Runnable paint = () -> {
-            int x = min + bar.getProgress() * step;
-            int col = zoneColor(Machines.ramZone(c, x));
-            v.setText(gb(x));
-            v.setTextColor(col);
-            bar.setThumb(makeThumb(c, col));
+            int x = min + bar.getProgress() * step, z = Machines.ramZone(c, x);
+            v.setText(gb(x) + " / " + Machines.nominalRamGb(c) + " GB");
+            if (z == zone[0]) return;
+            zone[0] = z;
+            int color = z == Machines.ZONE_SAFE ? PRIMARY : z == Machines.ZONE_CAUTION ? WARN : BAD;
+            styleSeekBar(bar, c, color);
+            note.setText(z == Machines.ZONE_SAFE ? R.string.mem_safe : z == Machines.ZONE_CAUTION ? R.string.mem_caution : R.string.mem_risky);
+            note.setTextColor(z == Machines.ZONE_SAFE ? DIM : color);
         };
-        bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override
-            public void onProgressChanged(SeekBar s, int p, boolean user) {
-                paint.run();
-                sink.take(min + p * step);
-            }
-
-            @Override
-            public void onStartTrackingTouch(SeekBar s) {}
-
-            @Override
-            public void onStopTrackingTouch(SeekBar s) {}
-        });
         paint.run();
-        box.addView(bar);
+        if (steps > 0) {
+            bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                @Override
+                public void onProgressChanged(SeekBar s, int p, boolean user) {
+                    paint.run();
+                    sink.take(min + p * step);
+                }
+
+                @Override
+                public void onStartTrackingTouch(SeekBar s) {}
+
+                @Override
+                public void onStopTrackingTouch(SeekBar s) {}
+            });
+            addSeekBar(box, bar);
+        }
+        box.addView(note);
         addRow(section, box);
     }
 
-    /** Flat sharp segmented control row, optionally returning a header readout TextView. */
+    /** Segmented control row, optionally returning a header readout TextView. */
     static TextView choiceRow(LinearLayout section, String title, String rightText, String[] labels, int selected, IntSink sink) {
         Context c = section.getContext();
         LinearLayout box = new LinearLayout(c);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(0, dp(c, 13), 0, dp(c, 14));
+        box.setPadding(0, dp(c, 12), 0, dp(c, 16));
 
         LinearLayout head = new LinearLayout(c);
         head.setGravity(Gravity.CENTER_VERTICAL);
-        TextView ttl = text(c, title, 15, TEXT);
-        ttl.setTypeface(MEDIUM);
+        TextView ttl = text(c, title, 16, TEXT);
         head.addView(ttl, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         TextView rightView = null;
         if (rightText != null) {
-            rightView = tnum(text(c, rightText, 13, DIM));
+            rightView = tnum(text(c, rightText, 14, DIM));
             head.addView(rightView);
         }
         box.addView(head);
 
         LinearLayout seg = new LinearLayout(c);
-        seg.setBackground(round(CARD_ALT, R_BUTTON));
-        seg.setPadding(dp(c, 3), dp(c, 3), dp(c, 3), dp(c, 3));
+        seg.setBackground(round(CARD_ALT, FULL));
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         sp.topMargin = dp(c, 10);
@@ -733,17 +733,18 @@ final class Ui {
         paintSeg[0] = () -> {
             for (int j = 0; j < items.length; j++) {
                 boolean on = j == cur[0];
-                items[j].setBackground(on ? round(SELECTED, R_SMALL) : rippleRound(CARD_ALT, RIPPLE_LIGHT, R_SMALL));
-                items[j].setTextColor(on ? TEXT : DIM);
-                items[j].setTypeface(on ? MEDIUM : Typeface.DEFAULT);
+                items[j].setBackground(on ? round(PRIMARY, FULL) : rippleRound(0, RIPPLE, FULL));
+                items[j].setTextColor(on ? ON_PRIMARY : DIM);
+                items[j].setTypeface(MEDIUM);
             }
         };
         for (int i = 0; i < labels.length; i++) {
-            TextView t = text(c, labels[i], 13, DIM);
+            TextView t = text(c, labels[i], 14, DIM);
             t.setGravity(Gravity.CENTER);
             t.setSingleLine(true);
+            t.setMinHeight(dp(c, 48));
             t.setEllipsize(TextUtils.TruncateAt.END);
-            t.setPadding(dp(c, 6), dp(c, 9), dp(c, 6), dp(c, 9));
+            t.setPadding(dp(c, 6), 0, dp(c, 6), 0);
             final int k = i;
             t.setOnClickListener(v -> {
                 cur[0] = k;
@@ -772,68 +773,87 @@ final class Ui {
         e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
         e.setTextColor(TEXT);
         e.setHintTextColor(FAINT);
-        e.setTextSize(15);
-        e.setTypeface(MEDIUM);
+        e.setTextSize(16);
         e.setBackground(null);
-        e.setPadding(0, dp(c, 14), 0, dp(c, 14));
+        e.setPadding(0, 0, 0, 0);
+        e.setMinHeight(dp(c, 56));
         return e;
     }
 
-    /** A full-width flat sharp action button. */
-    static TextView button(Context c, String s, int color, View.OnClickListener click) {
-        return button(c, 0, s, color, click);
-    }
-
-    /** Text on a fill: the coral's own, dark on a light fill, white on a dark or strong one. */
-    static int onColor(int fill) {
-        if (fill == PRIMARY_BG) return PRIMARY_FG;
-        return Color.luminance(fill) > 0.5f ? 0xff171a26 : 0xffffffff;
-    }
-
-    static TextView button(Context c, int iconRes, String s, int color, View.OnClickListener click) {
-        int fg = onColor(color);
-        int rip = color == PRIMARY_BG || Color.luminance(color) > 0.5f ? RIPPLE_DARK : 0x22ffffff;
-        TextView b = text(c, s, 14.5f, fg);
+    /** A button, 48 dp high: filled with the accent for the screen's main action, SELECTED or CARD_ALT for others. */
+    static TextView button(Context c, int iconRes, String s, int fill, View.OnClickListener click) {
+        TextView b = text(c, s, 15, TEXT);
         b.setTypeface(MEDIUM);
+        b.setLineSpacing(0, 1f);
         b.setGravity(Gravity.CENTER);
-        b.setPadding(dp(c, 20), dp(c, 15), dp(c, 20), dp(c, 15));
-        b.setBackground(rippleRound(color, rip, R_BUTTON));
-        if (iconRes != 0) setCenteredIconText(c, b, iconRes, s, 17, fg);
+        b.setMinHeight(dp(c, 48));
+        b.setPadding(dp(c, 24), dp(c, 8), dp(c, 24), dp(c, 8));
+        styleButton(b, iconRes, s, fill);
         b.setOnClickListener(click);
         return b;
     }
 
+    static void styleButton(TextView b, int iconRes, String s, int fill) {
+        styleButton(b, iconRes, s, fill, FULL);
+    }
+
+    static void styleButton(TextView b, int iconRes, String s, int fill, float radiusDp) {
+        int fg = onColor(fill);
+        b.setText(s);
+        b.setTextColor(fg);
+        b.setBackground(rippleRound(fill, rippleOn(fg), radiusDp));
+        if (iconRes != 0) setCenteredIconText(b.getContext(), b, iconRes, s, 20, fg);
+    }
+
+    /** What is written on a fill. */
+    static int onColor(int fill) {
+        return fill == PRIMARY ? ON_PRIMARY : fill == SELECTED ? ON_SELECTED : fill == Tone.SALMON.fill() ? Tone.SALMON.on() : TEXT;
+    }
+
+    /** The press on something with this text. */
+    static int rippleOn(int fg) {
+        return (fg & 0x00ffffff) | 0x26000000;
+    }
+
     static void setCenteredIconText(Context c, TextView tv, int iconRes, String label, int sizeDp, int tint) {
-        Drawable d = c.getDrawable(iconRes);
-        if (d == null) {
-            tv.setText(label);
-            return;
-        }
-        d = d.mutate();
+        Drawable d = c.getDrawable(iconRes).mutate();
         d.setTint(tint);
         int sz = dp(c, sizeDp);
         d.setBounds(0, 0, sz, sz);
         SpannableStringBuilder sb = new SpannableStringBuilder("   ");
-        sb.setSpan(new ImageSpan(d, ImageSpan.ALIGN_CENTER), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        sb.setSpan(new ImageSpan(d) {
+            @Override
+            public int getSize(Paint p, CharSequence s, int from, int to, Paint.FontMetricsInt fm) {
+                return sz; // the line stays as high as the text alone makes it
+            }
+
+            @Override
+            public void draw(Canvas cv, CharSequence s, int from, int to, float x, int top, int base, int bottom, Paint p) {
+                cv.save();
+                cv.translate(x, base - p.getTextSize() * 0.355f - sz / 2f); // the middle of a capital letter
+                d.draw(cv);
+                cv.restore();
+            }
+        }, 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         sb.append(label);
         tv.setText(sb);
     }
 
-    /** A compact flat sharp action button (zero rounded corners, zero border). */
+    /** A small button: its text in the accent, or filled when it is the main action. */
     static TextView pill(Context c, String s, boolean primary, View.OnClickListener click) {
         return pill(c, 0, s, primary, click);
     }
 
     static TextView pill(Context c, int iconRes, String s, boolean primary, View.OnClickListener click) {
-        int fg = primary ? PRIMARY_FG : TEXT;
-        int bg = primary ? PRIMARY_BG : SURFACE;
-        int rip = primary ? RIPPLE_DARK : RIPPLE_LIGHT;
-        TextView b = text(c, s, 13.5f, fg);
+        int fg = primary ? ON_PRIMARY : PRIMARY;
+        TextView b = text(c, s, 14, fg);
         b.setTypeface(MEDIUM);
+        b.setLineSpacing(0, 1f);
         b.setGravity(Gravity.CENTER);
-        b.setPadding(dp(c, iconRes != 0 ? 14 : 18), dp(c, 10), dp(c, 18), dp(c, 10));
-        b.setBackground(rippleRound(primary ? bg : CARD_ALT, rip, PILL));
-        if (iconRes != 0) setLeadingIcon(c, b, iconRes, 15, fg, 7);
+        b.setMinHeight(dp(c, 48));
+        b.setPadding(dp(c, 12), 0, dp(c, primary ? 16 : 12), 0);
+        b.setBackground(rippleRound(primary ? PRIMARY : 0, rippleOn(fg), FULL));
+        if (iconRes != 0) setLeadingIcon(c, b, iconRes, 18, fg, 8);
         b.setOnClickListener(click);
         return b;
     }
@@ -849,24 +869,24 @@ final class Ui {
         tv.setCompoundDrawablePadding(dp(c, padDp));
     }
 
-    /** A rounded 5dp progress bar. */
+    /** A progress bar, 4 dp high. */
     static ProgressBar bar(Context c) {
         ProgressBar p = new ProgressBar(c, null, android.R.attr.progressBarStyleHorizontal);
         p.setMax(1000);
-        ClipDrawable clip = new ClipDrawable(round(PRIMARY_BG, PILL), Gravity.START, ClipDrawable.HORIZONTAL);
-        LayerDrawable ld = new LayerDrawable(new Drawable[] {round(TRACK, PILL), clip});
+        ClipDrawable clip = new ClipDrawable(round(PRIMARY, FULL), Gravity.START, ClipDrawable.HORIZONTAL);
+        LayerDrawable ld = new LayerDrawable(new Drawable[] {round(SELECTED, FULL), clip});
         ld.setId(0, android.R.id.background);
         ld.setId(1, android.R.id.progress);
         p.setProgressDrawable(ld);
-        p.setIndeterminateTintList(ColorStateList.valueOf(PRIMARY_BG));
-        int h = dp(c, 5);
+        p.setIndeterminateTintList(ColorStateList.valueOf(PRIMARY));
+        int h = dp(c, 4);
         p.setMinimumHeight(h);
         p.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, h));
         return p;
     }
 
     /**
-     * Bespoke dark-safe flat sharp dialog so alerts and confirmations never flash white in Light Mode.
+     * The app's own dialog, so alerts and confirmations never flash white in Light Mode.
      */
     static Dialog dialog(Activity a, String title, String message,
                          String positiveLabel, int positiveColor, Runnable onPositive,
@@ -875,17 +895,18 @@ final class Ui {
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
         LinearLayout box = new LinearLayout(a);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setBackground(round(CARD_ALT, 24));
-        box.setPadding(dp(a, 24), dp(a, 22), dp(a, 24), dp(a, 18));
+        box.setBackground(round(dark ? CARD_ALT : SURFACE, SHEET));
+        box.setPadding(dp(a, 24), dp(a, 24), dp(a, 12), dp(a, 12));
 
         if (title != null && !title.isEmpty()) {
-            TextView t = text(a, title, 17, TEXT);
-            t.setTypeface(Typeface.DEFAULT_BOLD);
+            TextView t = text(a, title, 22, TEXT);
+            t.setTypeface(HEAVY);
+            t.setPadding(0, 0, dp(a, 12), 0);
             box.addView(t);
         }
         if (message != null && !message.isEmpty()) {
             TextView m = text(a, message, 14, DIM);
-            m.setPadding(0, title != null ? dp(a, 10) : 0, 0, 0);
+            m.setPadding(0, title != null ? dp(a, 16) : 0, dp(a, 12), 0);
             box.addView(m);
         }
 
@@ -894,31 +915,9 @@ final class Ui {
         actions.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
         actions.setPadding(0, dp(a, 20), 0, 0);
 
-        if (negativeLabel != null && !negativeLabel.isEmpty()) {
-            TextView neg = text(a, negativeLabel, 14, DIM);
-            neg.setTypeface(MEDIUM);
-            neg.setPadding(dp(a, 14), dp(a, 10), dp(a, 14), dp(a, 10));
-            neg.setBackground(rippleRound(CARD_ALT, RIPPLE_LIGHT, PILL));
-            neg.setOnClickListener(v -> d.dismiss());
-            actions.addView(neg);
-        }
-
-        if (positiveLabel != null && !positiveLabel.isEmpty()) {
-            int col = positiveColor == ACCENT || positiveColor == 0 ? PRIMARY_BG : positiveColor;
-            boolean lightBg = col == PRIMARY_BG || Color.luminance(col) > 0.5f;
-            TextView pos = text(a, positiveLabel, 14, onColor(col));
-            pos.setTypeface(MEDIUM);
-            pos.setPadding(dp(a, 16), dp(a, 10), dp(a, 16), dp(a, 10));
-            pos.setBackground(rippleRound(col, lightBg ? RIPPLE_DARK : RIPPLE_LIGHT, PILL));
-            pos.setOnClickListener(v -> {
-                d.dismiss();
-                if (onPositive != null) onPositive.run();
-            });
-            LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            pp.leftMargin = dp(a, 8);
-            actions.addView(pos, pp);
-        }
+        if (negativeLabel != null && !negativeLabel.isEmpty()) actions.addView(textButton(a, negativeLabel, PRIMARY, d, null));
+        if (positiveLabel != null && !positiveLabel.isEmpty())
+            actions.addView(textButton(a, positiveLabel, positiveColor == 0 ? PRIMARY : positiveColor, d, onPositive));
         box.addView(actions);
 
         FrameLayout wrap = new FrameLayout(a);
@@ -934,6 +933,20 @@ final class Ui {
         }
         d.show();
         return d;
+    }
+
+    private static TextView textButton(Activity a, String label, int color, Dialog d, Runnable then) {
+        TextView t = text(a, label, 14, color);
+        t.setTypeface(MEDIUM);
+        t.setGravity(Gravity.CENTER);
+        t.setMinHeight(dp(a, 48));
+        t.setPadding(dp(a, 12), 0, dp(a, 12), 0);
+        t.setBackground(rippleRound(0, rippleOn(color), FULL));
+        t.setOnClickListener(v -> {
+            d.dismiss();
+            if (then != null) then.run();
+        });
+        return t;
     }
 
     /** "12.3 GB", "870 MB". */

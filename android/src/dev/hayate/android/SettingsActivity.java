@@ -6,7 +6,7 @@ import android.os.Bundle;
 import android.widget.LinearLayout;
 import android.widget.Switch;
 
-/** Hamachi's settings, from Home: the look, the performance overlay, and About. */
+/** Hiramasa's settings, from Home: the look, the performance overlay, and About. */
 public final class SettingsActivity extends Activity {
     @Override
     protected void onCreate(Bundle saved) {

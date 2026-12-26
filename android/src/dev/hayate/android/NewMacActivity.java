@@ -112,6 +112,7 @@ public final class NewMacActivity extends Activity {
             android.os.Process.killProcess(android.os.Process.myPid());
             return;
         }
+        Machines.runningFile(this).delete(); // of a Mac that was killed: this process, the only one for Macs, runs none
         series = Catalog.load(this);
         ramMb = Machines.defaultRamMb(this);
         nameValue = uniqueName();
@@ -153,10 +154,6 @@ public final class NewMacActivity extends Activity {
         }
     }
 
-    private int statusColor(Catalog.Release r) {
-        return r.status() == Catalog.TESTED_OK ? Ui.ZONE_GREEN : r.status() == Catalog.SUPPORTED ? Ui.ACCENT : Ui.ZONE_YELLOW;
-    }
-
     private void chooser() {
         int savedScrollY = currentPage != null ? currentPage.scroll.getScrollY() : 0;
         onChooser = true;
@@ -186,109 +183,80 @@ public final class NewMacActivity extends Activity {
             col.addView(GpuDrivers.warningCard(this, GpuDrivers.tooOldMessage(this) + "\n\n" + getString(R.string.vk_old_new_note)));
         }
 
-        // Flat sharp series strip
+        // The version: its series, then the release, in one card.
         col.addView(Ui.heading(this, getString(R.string.new_section_macos)));
+        LinearLayout which = Ui.card(this);
         HorizontalScrollView strip = new HorizontalScrollView(this);
         strip.setHorizontalScrollBarEnabled(false);
         LinearLayout tiles = new LinearLayout(this);
-        tiles.setPadding(0, Ui.dp(this, 12), 0, Ui.dp(this, 8));
         strip.addView(tiles);
         for (Catalog.Series s : series) {
+            boolean on = s == chosenSeries;
+            Ui.Tone tone = Ui.Tone.ofMac(s.major);
             LinearLayout t = new LinearLayout(this);
             t.setOrientation(LinearLayout.VERTICAL);
-            t.setGravity(Gravity.CENTER_HORIZONTAL);
-            t.setPadding(Ui.dp(this, 6), Ui.dp(this, 6), Ui.dp(this, 6), Ui.dp(this, 8));
-            boolean on = s == chosenSeries;
-            t.setBackground(on
-                ? Ui.bottomAccent(this, Ui.CARD_PRESSED, Ui.PRIMARY_BG, 2)
-                : Ui.rippleFlat(Ui.SURFACE, Ui.RIPPLE_LIGHT));
-            SeriesArt art = new SeriesArt(this, s.major, false);
-            art.setBackground(Ui.round(Ui.CARD_ALT, 10));
-            art.setClipToOutline(true);
-            t.addView(art, new LinearLayout.LayoutParams(Ui.dp(this, 60), Ui.dp(this, 60)));
+            t.setGravity(Gravity.CENTER);
+            t.setBackground(Ui.rippleRound(on ? Ui.PRIMARY : tone.fill(), Ui.RIPPLE, Ui.TILE));
+            TextView number = Ui.text(this, String.valueOf(s.major), 22, on ? Ui.ON_PRIMARY : tone.on());
+            number.setTypeface(Ui.heavy());
+            number.setLineSpacing(0, 1f);
+            t.addView(number, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             String sn = Catalog.seriesName(s.major);
-            TextView label = Ui.text(this, sn != null ? sn : "macOS " + s.major, 12, on ? Ui.TEXT : Ui.DIM);
-            label.setGravity(Gravity.CENTER);
-            label.setPadding(0, Ui.dp(this, 6), 0, 0);
-            if (on) label.setTypeface(Ui.medium());
-            t.addView(label, new LinearLayout.LayoutParams(Ui.dp(this, 74), ViewGroup.LayoutParams.WRAP_CONTENT));
+            t.addView(Ui.text(this, sn != null ? sn : "macOS", 12, on ? Ui.ON_PRIMARY : tone.on()),
+                new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             t.setOnClickListener(v -> {
                 chosenSeries = s;
                 chosen = s.preferred();
                 chooser();
             });
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            lp.rightMargin = Ui.dp(this, 6);
-            tiles.addView(t, lp);
+            LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(Ui.dp(this, 80), Ui.dp(this, 72));
+            if (tiles.getChildCount() > 0) tp.leftMargin = Ui.dp(this, 8);
+            tiles.addView(t, tp);
+            if (on) strip.post(() -> strip.scrollTo(Math.max(0, t.getRight() - strip.getWidth()), 0));
         }
-        col.addView(strip);
-
-        // Selected series details (flat, hairline-delimited)
-        LinearLayout detailSec = new LinearLayout(this);
-        detailSec.setOrientation(LinearLayout.VERTICAL);
-        detailSec.setPadding(0, Ui.dp(this, 12), 0, Ui.dp(this, 14));
-        LinearLayout head = new LinearLayout(this);
-        head.setGravity(Gravity.CENTER_VERTICAL);
-        SeriesArt screenArt = new SeriesArt(this, chosenSeries.major, true);
-        screenArt.setBackground(Ui.round(Ui.CARD_ALT, 10));
-        screenArt.setClipToOutline(true);
-        head.addView(screenArt, new LinearLayout.LayoutParams(Ui.dp(this, 96), Ui.dp(this, 60)));
-        LinearLayout names = new LinearLayout(this);
-        names.setOrientation(LinearLayout.VERTICAL);
-        names.setPadding(Ui.dp(this, 14), 0, 0, 0);
-        TextView sname = Ui.text(this, chosenSeries.name(), 18, Ui.TEXT);
-        sname.setTypeface(Typeface.DEFAULT_BOLD);
-        names.addView(sname);
-        names.addView(Ui.tnum(Ui.text(this, getString(R.string.new_versions_count, chosenSeries.releases.size()), 12.5f, Ui.DIM)));
-        head.addView(names, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        detailSec.addView(head);
-
         HorizontalScrollView vs = new HorizontalScrollView(this);
         vs.setHorizontalScrollBarEnabled(false);
         LinearLayout chips = new LinearLayout(this);
         vs.addView(chips);
         for (Catalog.Release r : chosenSeries.releases) {
             boolean on = r == chosen;
-            boolean tested = r.status() == Catalog.TESTED_OK;
-            TextView chip = Ui.tnum(Ui.text(this, r.version, 13, on ? Ui.TEXT : Ui.DIM));
-            chip.setTypeface(on ? Ui.medium() : Typeface.DEFAULT);
-            chip.setGravity(Gravity.CENTER_VERTICAL);
-            chip.setPadding(Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 8));
-            chip.setBackground(on
-                ? Ui.rippleRound(Ui.SELECTED, Ui.RIPPLE_LIGHT, Ui.PILL)
-                : Ui.rippleRound(Ui.SURFACE, Ui.RIPPLE_LIGHT, Ui.PILL));
-            if (tested) {
-                Ui.setLeadingIcon(this, chip, R.drawable.ic_check, 13, Ui.GOOD, 5);
-            }
+            TextView chip = Ui.tnum(Ui.text(this, r.version, 14, on ? Ui.ON_PRIMARY : Ui.DIM));
+            chip.setTypeface(Ui.medium());
+            chip.setGravity(Gravity.CENTER);
+            chip.setMinHeight(Ui.dp(this, 48));
+            chip.setPadding(Ui.dp(this, 16), 0, Ui.dp(this, 16), 0);
+            chip.setBackground(Ui.rippleRound(on ? Ui.PRIMARY : Ui.CARD_ALT, Ui.RIPPLE, Ui.FULL));
             chip.setOnClickListener(v -> {
                 chosen = r;
                 chooser();
             });
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            lp.rightMargin = Ui.dp(this, 4);
+            if (chips.getChildCount() > 0) lp.leftMargin = Ui.dp(this, 8);
             chips.addView(chip, lp);
+            if (on) vs.post(() -> vs.scrollTo(Math.max(0, chip.getRight() - vs.getWidth()), 0));
         }
-        LinearLayout.LayoutParams vsp = new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        vsp.topMargin = Ui.dp(this, 12);
-        detailSec.addView(vs, vsp);
+        LinearLayout.LayoutParams first = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        first.topMargin = Ui.dp(this, 16);
+        which.addView(strip, first);
+        LinearLayout.LayoutParams second = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        second.topMargin = Ui.dp(this, 8);
+        which.addView(vs, second);
 
-        LinearLayout metaLine = new LinearLayout(this);
-        metaLine.setOrientation(LinearLayout.HORIZONTAL);
-        metaLine.setGravity(Gravity.CENTER_VERTICAL);
-        metaLine.setPadding(0, Ui.dp(this, 10), 0, 0);
-        TextView detail = Ui.tnum(Ui.text(this, chosen.name() + " (" + chosen.build + ") · "
-            + (chosen.local(this) != null ? getString(R.string.new_on_phone_short) : Ui.bytes(chosen.bytes)), 13, Ui.DIM));
-        metaLine.addView(detail, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        TextView status = Ui.statusTag(this, statusNote(chosen), statusColor(chosen));
-        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        slp.leftMargin = Ui.dp(this, 10);
-        metaLine.addView(status, slp);
-        detailSec.addView(metaLine);
-        col.addView(detailSec);
+        // The chosen release: its build, its size, and whether it is known to work.
+        LinearLayout what = new LinearLayout(this);
+        what.setGravity(Gravity.CENTER_VERTICAL);
+        what.setPadding(0, Ui.dp(this, 16), 0, Ui.dp(this, 16));
+        LinearLayout words = new LinearLayout(this);
+        words.setOrientation(LinearLayout.VERTICAL);
+        words.addView(Ui.tnum(Ui.text(this, chosen.name(), 16, Ui.TEXT)));
+        words.addView(Ui.tnum(Ui.text(this, chosen.build + " · "
+            + (chosen.local(this) != null ? getString(R.string.new_on_phone_short) : Ui.bytes(chosen.bytes)), 14, Ui.DIM)));
+        what.addView(words, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        what.addView(Ui.badge(this, statusNote(chosen),
+            chosen.status() == Catalog.TESTED_OK ? Ui.Tone.GREEN : chosen.status() == Catalog.SUPPORTED ? Ui.Tone.BLUE : Ui.Tone.AMBER));
+        which.addView(what);
+        col.addView(which);
 
         // Machine config form
         col.addView(Ui.heading(this, getString(R.string.new_section_mac)));
@@ -314,12 +282,10 @@ public final class NewMacActivity extends Activity {
         keep.setOnCheckedChangeListener((b, on) -> keepImage = on);
         col.addView(form);
 
-        Ui.spacer(col, 20);
-        TextView go = Ui.button(this, R.drawable.ic_download, getString(R.string.new_install_named, chosen.name()), Ui.PRIMARY_BG, v -> {
+        currentPage.footer(Ui.button(this, R.drawable.ic_download, getString(R.string.new_install_named, chosen.name()), Ui.PRIMARY, v -> {
             String n = nameValue.trim();
             start(n.isEmpty() ? "Mac" : n, ramMb, sizes[diskIndex], keepImage);
-        });
-        col.addView(go, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        }));
 
         if (savedScrollY > 0) {
             final Ui.Page p = currentPage;
@@ -377,7 +343,7 @@ public final class NewMacActivity extends Activity {
     }
 
     private void alert(String title, String message) {
-        Ui.dialog(this, title, message, getString(R.string.dialog_ok), Ui.ACCENT, null, null);
+        Ui.dialog(this, title, message, getString(R.string.dialog_ok), 0, null, null);
     }
 
     private static int downloadMinutes(Catalog.Release r) {
@@ -395,10 +361,10 @@ public final class NewMacActivity extends Activity {
 
         LinearLayout top = new LinearLayout(this);
         top.setGravity(Gravity.CENTER_VERTICAL);
-        top.setPadding(0, Ui.dp(this, 16), 0, Ui.dp(this, 6));
-        top.addView(new SeriesArt(this, j.release.major, false), new LinearLayout.LayoutParams(Ui.dp(this, 44), Ui.dp(this, 44)));
-        headline = Ui.tnum(Ui.text(this, "", 14, Ui.DIM));
-        headline.setPadding(Ui.dp(this, 12), 0, 0, 0);
+        top.setPadding(0, Ui.dp(this, 8), 0, Ui.dp(this, 16));
+        top.addView(Ui.version(this, j.release.major, 48));
+        headline = Ui.tnum(Ui.text(this, "", 16, Ui.TEXT));
+        headline.setPadding(Ui.dp(this, 16), 0, 0, 0);
         top.addView(headline, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         col.addView(top);
 
@@ -416,14 +382,14 @@ public final class NewMacActivity extends Activity {
         for (int i = 0; i < STAGES; i++) {
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.VERTICAL);
-            row.setPadding(0, Ui.dp(this, 14), 0, Ui.dp(this, 14));
+            row.setPadding(0, Ui.dp(this, 12), 0, Ui.dp(this, 12));
             LinearLayout line = new LinearLayout(this);
             line.setGravity(Gravity.CENTER_VERTICAL);
 
             FrameLayout badge = new FrameLayout(this);
             TextView num = Ui.tnum(Ui.text(this, String.valueOf(i + 1), 12.5f, Ui.DIM));
             num.setGravity(Gravity.CENTER);
-            num.setTypeface(Typeface.DEFAULT_BOLD);
+            num.setTypeface(Ui.medium());
             badge.addView(num, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             ImageView icon = Ui.icon(this, R.drawable.ic_check, 14, 0xffffffff);
@@ -433,23 +399,23 @@ public final class NewMacActivity extends Activity {
 
             LinearLayout texts = new LinearLayout(this);
             texts.setOrientation(LinearLayout.VERTICAL);
-            texts.setPadding(Ui.dp(this, 12), 0, 0, 0);
-            TextView title = Ui.text(this, titles[i], 15, Ui.TEXT);
+            texts.setPadding(Ui.dp(this, 16), 0, 0, 0);
+            TextView title = Ui.text(this, titles[i], 16, Ui.TEXT);
             texts.addView(title);
             String est = i == ST_DOWNLOAD
                 ? (j.local ? getString(R.string.stage_on_phone) : getString(R.string.stage_about_net, downloadMinutes(j.release), Ui.bytes(j.release.bytes)))
                 : getString(R.string.stage_about, MINUTES[i]);
-            TextView note = Ui.tnum(Ui.text(this, est, 12, Ui.FAINT));
+            TextView note = Ui.tnum(Ui.text(this, est, 14, Ui.DIM));
             texts.addView(note);
             line.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
             row.addView(line);
 
             ProgressBar bar = Ui.bar(this);
-            LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 5));
+            LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 4));
             bp.topMargin = Ui.dp(this, 12);
             row.addView(bar, bp);
-            TextView detail = Ui.tnum(Ui.text(this, "", 12.5f, Ui.DIM));
-            detail.setPadding(0, Ui.dp(this, 6), 0, 0);
+            TextView detail = Ui.tnum(Ui.text(this, "", 14, Ui.DIM));
+            detail.setPadding(0, Ui.dp(this, 8), 0, 0);
             row.addView(detail);
 
             stageBadgeWrap[i] = badge;
@@ -464,18 +430,17 @@ public final class NewMacActivity extends Activity {
         }
         LinearLayout.LayoutParams ssp = new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        ssp.topMargin = Ui.dp(this, 12);
         col.addView(stagesSec, ssp);
 
         doneBox = new LinearLayout(this);
         doneBox.setOrientation(LinearLayout.VERTICAL);
         col.addView(doneBox);
 
-        cancelBtn = Ui.button(this, getString(R.string.new_cancel_install), Ui.BAD_SOFT, v -> confirmStop());
+        cancelBtn = Ui.button(this, 0, getString(R.string.new_cancel_install), Ui.SURFACE, v -> confirmStop());
         cancelBtn.setTextColor(Ui.BAD);
         LinearLayout.LayoutParams cbp = new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        cbp.topMargin = Ui.dp(this, 18);
+        cbp.topMargin = Ui.dp(this, 16);
         col.addView(cancelBtn, cbp);
 
         render();
@@ -493,22 +458,21 @@ public final class NewMacActivity extends Activity {
             boolean failedHere = j.finished && !j.ok && i == j.stage;
 
             stageBadgeWrap[i].setBackground(Ui.round(
-                done ? Ui.GOOD : failedHere ? Ui.BAD : now ? Ui.PRIMARY_BG : Ui.CARD_ALT, Ui.PILL));
+                failedHere ? Ui.BAD : now ? Ui.PRIMARY : done ? Ui.SELECTED : Ui.CARD_ALT, Ui.FULL));
             if (done || failedHere) {
                 stageBadgeNum[i].setVisibility(View.GONE);
                 stageBadgeIcon[i].setVisibility(View.VISIBLE);
                 stageBadgeIcon[i].setImageResource(done ? R.drawable.ic_check : R.drawable.ic_warning);
-                stageBadgeIcon[i].setColorFilter(done ? Ui.PRIMARY_FG : 0xffffffff);
+                stageBadgeIcon[i].setColorFilter(done ? Ui.ON_SELECTED : Ui.SURFACE);
             } else {
                 stageBadgeIcon[i].setVisibility(View.GONE);
                 stageBadgeNum[i].setVisibility(View.VISIBLE);
                 stageBadgeNum[i].setText(String.valueOf(i + 1));
-                stageBadgeNum[i].setTextColor(now ? Ui.PRIMARY_FG : Ui.DIM);
+                stageBadgeNum[i].setTextColor(now ? Ui.ON_PRIMARY : Ui.DIM);
             }
 
-            stageTitle[i].setTextSize(now ? 16 : 15);
-            stageTitle[i].setTypeface(now ? Typeface.DEFAULT_BOLD : Ui.medium());
-            stageTitle[i].setTextColor(now || failedHere ? Ui.TEXT : done ? Ui.DIM : Ui.FAINT);
+            stageTitle[i].setTypeface(now ? Ui.medium() : Typeface.DEFAULT);
+            stageTitle[i].setTextColor(now || failedHere ? Ui.TEXT : Ui.DIM);
             stageBar[i].setVisibility(now ? View.VISIBLE : View.GONE);
             stageDetail[i].setVisibility(now && !j.detail.isEmpty() ? View.VISIBLE : View.GONE);
             if (now) {
@@ -530,33 +494,30 @@ public final class NewMacActivity extends Activity {
             if (cancelBtn != null) cancelBtn.setVisibility(View.GONE);
             getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             headline.setText(getString(j.ok ? R.string.inst_done : R.string.inst_failed));
-            headline.setTextColor(j.ok ? Ui.GOOD : Ui.BAD);
+            headline.setTextColor(j.ok ? Ui.TEXT : Ui.BAD);
             LinearLayout box = new LinearLayout(this);
             box.setOrientation(LinearLayout.VERTICAL);
             box.setPadding(0, Ui.dp(this, 16), 0, 0);
-            TextView t = Ui.text(this, getString(j.ok ? R.string.inst_done : R.string.inst_failed), 18, j.ok ? Ui.GOOD : Ui.BAD);
-            t.setTypeface(Typeface.DEFAULT_BOLD);
-            box.addView(t);
-            TextView msg = Ui.text(this, j.message, 13.5f, Ui.DIM);
-            msg.setPadding(0, Ui.dp(this, 4), 0, 0);
+            TextView msg = Ui.text(this, j.message, 14, Ui.DIM);
+            msg.setPadding(Ui.dp(this, 16), 0, Ui.dp(this, 16), 0);
             box.addView(msg);
             Ui.spacer(box, 16);
             if (j.ok && j.vkTooOld && j.dir != null) {
                 box.addView(GpuDrivers.warningCard(this, GpuDrivers.tooOldMessage(this)));
-                Ui.spacer(box, 10);
+                Ui.spacer(box, 8);
                 File macDir = j.dir;
                 TextView drivers = Ui.button(this, R.drawable.ic_gpu, getString(R.string.vk_old_choose), Ui.SURFACE,
                     v -> startActivity(new Intent(this, GpuDriversActivity.class).putExtra("dir", macDir.getAbsolutePath())));
                 box.addView(drivers, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-                Ui.spacer(box, 10);
+                Ui.spacer(box, 8);
             }
             if (!j.ok) {
                 TextView logs = Ui.button(this, R.drawable.ic_share, getString(R.string.logs_share_install), Ui.SURFACE,
                     v -> LogShare.share(this, "install.log"));
                 box.addView(logs, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-                Ui.spacer(box, 10);
+                Ui.spacer(box, 8);
             }
-            TextView home = Ui.button(this, R.drawable.ic_home, getString(R.string.inst_home), Ui.PRIMARY_BG, v -> home());
+            TextView home = Ui.button(this, R.drawable.ic_home, getString(R.string.inst_home), Ui.PRIMARY, v -> home());
             box.addView(home, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             doneBox.addView(box);
         }
@@ -616,7 +577,7 @@ public final class NewMacActivity extends Activity {
     private static void install(Context c, Job j, int ramMb, int diskGb, boolean keepImage) {
         File dir = null;
         try { /* a new log: what was asked, then each step; a failure before the engine starts is in it too */
-            Files.write(new File(c.getFilesDir(), "install.log").toPath(), ("Hamachi-emu install: " + j.release.name() + ", " + ramMb
+            Files.write(new File(c.getFilesDir(), "install.log").toPath(), ("Hiramasa install: " + j.release.name() + ", " + ramMb
                 + " MB RAM, " + diskGb + " GB disk, " + new java.util.Date() + "\n").getBytes(StandardCharsets.UTF_8));
         } catch (Exception ignored) {
         }

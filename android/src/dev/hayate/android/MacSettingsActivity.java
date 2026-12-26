@@ -44,8 +44,8 @@ public final class MacSettingsActivity extends Activity {
         LinearLayout col = page.column;
 
         if (running) {
-            TextView runLine = Ui.text(this, getString(R.string.settings_running_note), 12.5f, Ui.GOOD);
-            runLine.setPadding(0, Ui.dp(this, 10), 0, Ui.dp(this, 2));
+            TextView runLine = Ui.text(this, getString(R.string.settings_running_note), 14, Ui.DIM);
+            runLine.setPadding(Ui.dp(this, 16), Ui.dp(this, 8), Ui.dp(this, 16), 0);
             col.addView(runLine);
         }
 
@@ -78,7 +78,7 @@ public final class MacSettingsActivity extends Activity {
             mac.ramMb = v;
             save();
         });
-        TextView cpuWarning = Ui.text(this, getString(R.string.settings_cpus_heavy), 13, Ui.WARN);
+        TextView cpuWarning = Ui.text(this, getString(R.string.settings_cpus_heavy), 14, Ui.WARN);
         cpuWarning.setVisibility(Machines.heavyCpus(mac.cpus) ? View.VISIBLE : View.GONE);
         cpuWarning.setPadding(0, Ui.dp(this, 2), 0, Ui.dp(this, 6));
         Ui.sliderRow(hw, getString(R.string.settings_macos_cpus), 1, Machines.maxCpus(), 1, mac.cpus,
@@ -135,8 +135,8 @@ public final class MacSettingsActivity extends Activity {
         gpuDriverValue = gpuRow.findViewWithTag("row_value");
         Ui.addRow(gpuSec, gpuRow);
         col.addView(gpuSec);
-        gpuHardwareLine = Ui.tnum(Ui.text(this, getString(R.string.gpu_subtitle_unknown), 12, Ui.FAINT));
-        gpuHardwareLine.setPadding(0, Ui.dp(this, 2), 0, 0);
+        gpuHardwareLine = Ui.tnum(Ui.text(this, getString(R.string.gpu_subtitle_unknown), 12, Ui.DIM));
+        gpuHardwareLine.setPadding(Ui.dp(this, 16), Ui.dp(this, 8), Ui.dp(this, 16), 0);
         col.addView(gpuHardwareLine);
         gpuWarning = new LinearLayout(this);
         gpuWarning.setOrientation(LinearLayout.VERTICAL);
@@ -209,14 +209,13 @@ public final class MacSettingsActivity extends Activity {
         st.setOrientation(LinearLayout.VERTICAL);
         st.setPadding(0, Ui.dp(this, 14), 0, Ui.dp(this, 14));
         long used = mac.bytesUsed(), size = mac.diskBytes();
-        TextView usage = Ui.tnum(Ui.text(this, getString(R.string.settings_storage_usage, Ui.bytes(used), Ui.bytes(size)), 14.5f, Ui.TEXT));
-        usage.setTypeface(Ui.medium());
+        TextView usage = Ui.tnum(Ui.text(this, getString(R.string.settings_storage_usage, Ui.bytes(used), Ui.bytes(size)), 16, Ui.TEXT));
         st.addView(usage);
         Ui.spacer(st, 8);
         ProgressBar bar = Ui.bar(this);
         bar.setProgress(size > 0 ? (int) Math.min(1000, used * 1000 / size) : 0);
         st.addView(bar);
-        TextView path = Ui.text(this, mac.dir.getAbsolutePath(), 11.5f, Ui.FAINT);
+        TextView path = Ui.text(this, mac.dir.getAbsolutePath(), 12, Ui.DIM);
         path.setTypeface(Typeface.MONOSPACE);
         path.setPadding(0, Ui.dp(this, 8), 0, 0);
         st.addView(path);

@@ -1,4 +1,4 @@
-# Builds the Hamachi app (development name Hayate) (android/) with the Android SDK tools only, no Gradle (as Henge's
+# Builds the Hiramasa app (development name Hayate) (android/) with the Android SDK tools only, no Gradle (as Henge's
 # android/app/build-apk.ps1). libhayate.so: cargo build --release --target aarch64-linux-android -p hayate-android
 # libreims_vgpu.so (Hayate's own engine's GPU) comes from Henge's build (HAYATE_REIMS_LIB to use another).
 $ErrorActionPreference='Stop'
@@ -131,7 +131,7 @@ if(-not (Test-Path $ks)){
   if($LASTEXITCODE){ throw 'keytool failed' }
 }
 $pw=[IO.File]::ReadAllText($pwFile)
-$apk=Join-Path $out 'Hamachi-emu.apk'
+$apk=Join-Path $out 'Hiramasa.apk'
 & "$bt\apksigner.bat" sign --ks $ks --ks-pass "pass:$pw" --key-pass "pass:$pw" --min-sdk-version 33 --out $apk $aligned
 if($LASTEXITCODE){ throw 'apksigner failed' }
 "built $apk ({0:N0} KB)" -f ((Get-Item $apk).Length/1KB)
