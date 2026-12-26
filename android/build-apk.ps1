@@ -131,7 +131,7 @@ if(-not (Test-Path $ks)){
   if($LASTEXITCODE){ throw 'keytool failed' }
 }
 $pw=[IO.File]::ReadAllText($pwFile)
-$apk=Join-Path $out 'Hamachi.apk'
+$apk=Join-Path $out 'Hamachi-emu.apk'
 & "$bt\apksigner.bat" sign --ks $ks --ks-pass "pass:$pw" --key-pass "pass:$pw" --min-sdk-version 33 --out $apk $aligned
 if($LASTEXITCODE){ throw 'apksigner failed' }
 "built $apk ({0:N0} KB)" -f ((Get-Item $apk).Length/1KB)

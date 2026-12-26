@@ -262,9 +262,9 @@ final class PerfHud extends View {
         float base = -label.ascent();
         float valX = 52 * d;
 
-        c.drawText("Hamachi", x, y + base, label);
+        c.drawText("Hamachi-emu", x, y + base, label);
         value.setColor(0xffffffff);
-        float vx = x + label.measureText("Hamachi "), size = value.getTextSize(), room = getWidth() - pad - vx, wide = value.measureText(version);
+        float vx = x + label.measureText("Hamachi-emu "), size = value.getTextSize(), room = getWidth() - pad - vx, wide = value.measureText(version);
         if (wide > room) value.setTextSize(size * room / wide); // a development build's long name
         c.drawText(version, vx, y + base, value);
         value.setTextSize(size);

@@ -6,7 +6,7 @@ Hamachi-emu is built on Windows (PowerShell and Git Bash), without Gradle. The A
 | --- | --- | --- |
 | GPU replayer (`hayate-pvg`, Metal → Vulkan) | this repository's `crates/` plus [metal2vulkan's `hamachi` branch](https://github.com/ushiushim0/metal2vulkan/tree/hamachi) | `libpvg_vk.a` |
 | Engine (`libhayate.so`: JIT, devices, installer) | [hamachi-engine](https://github.com/ushiushim0/hamachi-engine/tree/hamachi), `hamachi` branch (a fork of Henge) (`android/`) | `libhayate.so` + Vulkan driver hooks |
-| App (Java, resources) | this repository's `android/` | `Hamachi.apk` |
+| App (Java, resources) | this repository's `android/` | `Hamachi-emu.apk` |
 
 ## Tools
 
@@ -49,7 +49,7 @@ git clone --recursive -b hamachi https://github.com/ushiushim0/hamachi-engine.gi
    first build makes a signing key in `HAYATE_KEYS` (default: a `hayate-keys` folder beside the
    repository), kept outside the repository.
 
-The APK is `build\android-apk\Hamachi.apk`.
+The APK is `build\android-apk\Hamachi-emu.apk`.
 
 ## Notes
 

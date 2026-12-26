@@ -665,7 +665,7 @@ final class GpuDrivers {
         c.setConnectTimeout(10_000);
         c.setReadTimeout(20_000);
         c.setInstanceFollowRedirects(true);
-        c.setRequestProperty("User-Agent", "Hamachi-Android/1.0");
+        c.setRequestProperty("User-Agent", "Hamachi-emu/1.0");
         c.setRequestProperty("Accept", "application/vnd.github+json, */*");
         return c;
     }

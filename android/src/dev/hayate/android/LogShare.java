@@ -99,7 +99,7 @@ final class LogShare {
         ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
         ActivityManager am = (ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
         if (am != null) am.getMemoryInfo(mi);
-        s.append("Hamachi ").append(version).append('\n');
+        s.append("Hamachi-emu ").append(version).append('\n');
         s.append("Phone: ").append(Build.MANUFACTURER).append(' ').append(Build.MODEL).append(" (").append(Build.DEVICE).append(")\n");
         if (Build.VERSION.SDK_INT >= 31) s.append("Chip: ").append(Build.SOC_MANUFACTURER).append(' ').append(Build.SOC_MODEL).append('\n');
         s.append("Android ").append(Build.VERSION.RELEASE).append(" (SDK ").append(Build.VERSION.SDK_INT).append(")\n");

@@ -616,7 +616,7 @@ public final class NewMacActivity extends Activity {
     private static void install(Context c, Job j, int ramMb, int diskGb, boolean keepImage) {
         File dir = null;
         try { /* a new log: what was asked, then each step; a failure before the engine starts is in it too */
-            Files.write(new File(c.getFilesDir(), "install.log").toPath(), ("Hamachi install: " + j.release.name() + ", " + ramMb
+            Files.write(new File(c.getFilesDir(), "install.log").toPath(), ("Hamachi-emu install: " + j.release.name() + ", " + ramMb
                 + " MB RAM, " + diskGb + " GB disk, " + new java.util.Date() + "\n").getBytes(StandardCharsets.UTF_8));
         } catch (Exception ignored) {
         }
