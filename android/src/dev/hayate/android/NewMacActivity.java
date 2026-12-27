@@ -327,16 +327,19 @@ public final class NewMacActivity extends Activity {
     }
 
     /** Debug builds only, to run an install from adb (no taps there): am start -n dev.hayate.android/.NewMacActivity
-        --es debug_install BUILD [--es name NAME] [--es env "K=V;K=V"]. The image must be on the phone already. */
+        --es debug_install BUILD [--es name NAME] [--es env "K=V;K=V"]. With an image that is on the phone already;
+        --ez download true: image and boot ROM from Apple, as on a phone that never had a Mac. */
     private static String debugEnv;
+    private static boolean debugFresh;
     private void debugInstall(android.content.Intent in) {
         String build = in != null ? in.getStringExtra("debug_install") : null;
         if (build == null) return;
         for (Catalog.Series s : series)
             for (Catalog.Release r : s.releases)
                 if (r.build.equals(build)) chosen = r;
-        if (chosen == null || !chosen.build.equals(build) || chosen.local(this) == null) return;
+        if (chosen == null || !chosen.build.equals(build) || chosen.local(this) == null && !in.getBooleanExtra("download", false)) return;
         debugEnv = in.getStringExtra("env");
+        debugFresh = in.getBooleanExtra("download", false);
         String n = in.getStringExtra("name");
         start(n != null ? n : nameValue, ramMb, 48, false);
     }
@@ -673,8 +676,8 @@ public final class NewMacActivity extends Activity {
 
     private static File rom(Context c) throws Exception {
         File own = new File(c.getFilesDir(), Machines.ROM);
-        if (own.length() > 100_000) return own;
-        for (Machines.Mac m : Machines.all(c)) {
+        if (own.length() > 100_000 && !debugFresh) return own;
+        if (!debugFresh) for (Machines.Mac m : Machines.all(c)) {
             File r = new File(m.dir, Machines.ROM);
             if (r.canRead() && r.length() > 100_000) {
                 Files.copy(r.toPath(), own.toPath(), StandardCopyOption.REPLACE_EXISTING);
