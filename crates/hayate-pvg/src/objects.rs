@@ -21,7 +21,7 @@ use metal2vulkan::pipeline::{
 use metal2vulkan_runtime::{
     IoSurfacePlane, IoSurfaceYCbCr, SurfaceYCbCrMatrix,
     Buffer, ComputePipelineState, DepthStencilState, Device, Fence, Function, Heap, HeapDescriptor, HeapType, HostMemory,
-    PipelineOptions, RenderPipelineState, ResourceOptions, SamplerState, Texture, TextureDescriptor,
+    PipelineOptions, RenderPipelineState, ResourceOptions, SamplerState, StorageMode, Texture, TextureDescriptor,
 };
 use std::collections::{BTreeSet, HashMap};
 use std::ptr::NonNull;
@@ -1736,7 +1736,12 @@ impl Objects {
         let made = match tag {
             0x34 | 0x14 | 1 => {
                 let mut t = texture_descriptor(&h[12..], tag == 0x34)?;
-                t.resource_options = ResourceOptions::private();
+                // One the guest wants without memory (the window server's blurs have one beside every
+                // image they make) stays so: a GPU that draws in tiles then needs no memory for it.
+                let memoryless = t.resource_options.storage_mode().ok() == Some(StorageMode::Memoryless);
+                if !memoryless || env_on!("HV_PVG_NO_MEMORYLESS") {
+                    t.resource_options = ResourceOptions::private();
+                }
                 self.device.new_texture(&t).map_err(|e| format!("texture {:?}: {e}", t.pixel_format))?
             }
             0x15 | 0x38 => {
