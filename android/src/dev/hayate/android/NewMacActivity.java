@@ -42,7 +42,7 @@ public final class NewMacActivity extends Activity {
     /** The stages shown while installing, in order. */
     static final int ST_DOWNLOAD = 0, ST_PREPARE = 1, ST_WRITE = 2, ST_FINISH = 3, STAGES = 4;
     /** Rough minutes for each stage on a flagship phone (the download's comes from its size). */
-    private static final int[] MINUTES = {0, 5, 30, 10};
+    private static final int[] MINUTES = {0, 3, 10, 10}; // a Fold7 takes 1, 3 and 7 for macOS 27.2
 
     /** An install in this process: its thread writes, the screen reads twice a second. */
     static final class Job {
