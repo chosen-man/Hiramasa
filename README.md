@@ -36,7 +36,7 @@ macOS versions: the installer offers every Apple silicon restore image Apple has
 | CPU | ARMv8.2 or later with FP16 and dot product. In practice that's Snapdragon 845 (2018) and newer, and other chips of the same generation. |
 | GPU | Vulkan 1.2. Adreno is the tested one; on Adreno you can also load a custom Turnip driver from the app. |
 | RAM | 8 GB or more is best. macOS 26 wants 4 GB of its own. |
-| Storage | About 45 GB free while installing, about 20 GB afterwards. |
+| Storage | About 52 GB free while installing macOS 27 (46 GB for macOS 26, 38 GB for macOS 13), about 20 GB afterwards. |
 
 The GPU driver matters as much as the GPU. Some phones ship a driver that only offers Vulkan 1.1 (the Xiaomi Pad 6's Adreno 650 is one). On those, macOS installs and runs, but the screen stays black. On Adreno, the open-source Turnip driver fixes this: download it in the Mac's **GPU Drivers** and tap **Use**. Hiramasa warns you when your phone's own driver is too old, both before you install and in the Mac's settings.
 
@@ -46,7 +46,7 @@ Newer ARM CPUs have some instructions that older ones lack (SHA-512, SHA-3, comp
 
 | Device | Chip and GPU | RAM | Hiramasa | Result |
 |---|---|---|---|---|
-| Samsung Galaxy Z Fold7 | Snapdragon 8 Elite, Adreno 830 | 12 GB | 0.2.0 | **Comfortable to use** |
+| Samsung Galaxy Z Fold7 | Snapdragon 8 Elite, Adreno 830 | 12 GB | 0.3.0 | **Comfortable to use** |
 | Xiaomi Pad 6 | Snapdragon 870, Adreno 650 | 8 GB | 0.1.5.3 beta | **Very slow.** It installs and starts with a Turnip driver (see the note on drivers above), but it isn't fast enough for everyday use. |
 | A phone with Unisoc UMS9360 | Unisoc UMS9360 | 6 GB | 0.1.5.3 beta | **The install stopped.** 0.2.0 has a fix for this, not yet confirmed on this phone. |
 
@@ -89,7 +89,7 @@ Once the Mac is installed, the restore image (12–25 GB) is deleted unless you 
 
 ## How it works
 
-- **CPU:** a JIT translates the Mac's ARM64 code and runs it. This is hamachi-engine, a fork of [Henge](https://github.com/Leviidev/Henge).
+- **CPU:** a JIT translates the Mac's ARM64 code and runs it. On newer CPUs, most macOS programs run on the phone's CPU as they are, without translation; macOS's kernel is always translated. This is hamachi-engine, a fork of [Henge](https://github.com/Leviidev/Henge).
 - **GPU:** a paravirtual GPU takes the Mac's Metal commands and draws them with Vulkan through `metal2vulkan`.
 - **Devices:** disks, network, input and sound are virtio devices.
 - **Installer:** it restores macOS the way Apple's Virtualization framework does. It starts the boot ROM in DFU mode, runs `idevicerestore` over a virtual USB port, and has the restore signed by Apple's server.
@@ -156,7 +156,7 @@ macOS のバージョンは、Apple が公開している Apple シリコン用�
 | CPU | FP16 とドット積命令を備えた ARMv8.2 以降。目安は Snapdragon 845（2018 年）以降と、同世代のほかのチップ |
 | GPU | Vulkan 1.2 対応。確認済みは Adreno で、Adreno ではカスタムの Turnip ドライバも読み込めます |
 | メモリ | 8 GB 以上がおすすめです。macOS 26 だけで 4 GB 使います |
-| ストレージ | インストール中は約 45 GB、インストール後は約 20 GB |
+| ストレージ | macOS 27 のインストール中は約 52 GB（macOS 26 は約 46 GB、macOS 13 は約 38 GB）、インストール後は約 20 GB |
 
 GPU は、ドライバも大事です。端末によっては、標準のドライバが Vulkan 1.1 までしか対応していません（Xiaomi Pad 6 の Adreno 650 など）。その場合、macOS のインストールや起動はできても、画面は黒いままです。Adreno なら、オープンソースの Turnip ドライバで表示できます。Mac の **GPU ドライバ** で Turnip をダウンロードし、**使用** をタップしてください。端末の標準ドライバが古いときは、インストールの前と Mac の設定で Hiramasa が警告します。
 
@@ -166,7 +166,7 @@ GPU は、ドライバも大事です。端末によっては、標準のドラ�
 
 | 端末 | チップと GPU | メモリ | Hiramasa | 結果 |
 |---|---|---|---|---|
-| Samsung Galaxy Z Fold7 | Snapdragon 8 Elite、Adreno 830 | 12 GB | 0.2.0 | **快適に使える** |
+| Samsung Galaxy Z Fold7 | Snapdragon 8 Elite、Adreno 830 | 12 GB | 0.3.0 | **快適に使える** |
 | Xiaomi Pad 6 | Snapdragon 870、Adreno 650 | 8 GB | 0.1.5.3 beta | **とても遅い。** Turnip ドライバ（表の上の説明を参照）を使えばインストールも起動もできますが、普段使いできる速さではありません。 |
 | Unisoc UMS9360 搭載のスマホ | Unisoc UMS9360 | 6 GB | 0.1.5.3 beta | **インストールが途中で止まった。** 0.2.0 で対策しましたが、この端末ではまだ確認できていません。 |
 
@@ -209,7 +209,7 @@ GPU は、ドライバも大事です。端末によっては、標準のドラ�
 
 ### しくみ
 
-- **CPU**: Mac の ARM64 コードを JIT で変換して実行します。[Henge](https://github.com/Leviidev/Henge) をフォークした hamachi-engine です。
+- **CPU**: Mac の ARM64 コードを JIT で変換して実行します。新しい CPU では、macOS のプログラムの大半を変換せずにそのまま CPU で実行します（macOS のカーネルは常に変換します）。[Henge](https://github.com/Leviidev/Henge) をフォークした hamachi-engine です。
 - **GPU**: 準仮想化 GPU が Mac の Metal のコマンドを受け取り、`metal2vulkan` を通して Vulkan で描きます。
 - **デバイス**: ディスク、ネットワーク、入力、音声は virtio デバイスです。
 - **インストーラー**: Apple の仮想化機能と同じ手順で復元します。ブート ROM を DFU モードで起動し、仮想 USB 越しに `idevicerestore` を動かして、Apple のサーバーで復元の署名を受けます。
