@@ -36,7 +36,7 @@ macOS versions: the installer offers every Apple silicon restore image Apple has
 | CPU | ARMv8.2 or later with FP16 and dot product. In practice that's Snapdragon 845 (2018) and newer, and other chips of the same generation. |
 | GPU | Vulkan 1.2. Adreno is the tested one; on Adreno you can also load a custom Turnip driver from the app. |
 | RAM | 8 GB or more is best. macOS 26 wants 4 GB of its own. |
-| Storage | About 52 GB free while installing macOS 27 (46 GB for macOS 26, 38 GB for macOS 13), about 20 GB afterwards. |
+| Storage | About 57 GB free while installing macOS 27 (47 GB for macOS 26, 34 GB for macOS 13). Afterwards the Mac takes about 28 GB (23 GB, 19 GB). |
 
 The GPU driver matters as much as the GPU. Some phones ship a driver that only offers Vulkan 1.1 (the Xiaomi Pad 6's Adreno 650 is one). On those, macOS installs and runs, but the screen stays black. On Adreno, the open-source Turnip driver fixes this: download it in the Mac's **GPU Drivers** and tap **Use**. Hiramasa warns you when your phone's own driver is too old, both before you install and in the Mac's settings.
 
@@ -63,7 +63,7 @@ If you're not sure about your phone, **About Hiramasa > Check this phone** in th
 3. Pick a macOS version, a name, how much memory to give it and the disk size. The memory choices are colored by what your phone can spare.
 4. Start the install. It takes about an hour. Keep the app open and the phone plugged in.
 
-Once the Mac is installed, the restore image (12–25 GB) is deleted unless you chose to keep it. You can delete a kept one, or an unfinished download, under **Saved restore images** in the Mac's settings or in About Hiramasa.
+Once the Mac is installed, the restore image (12–27 GB) is deleted unless you chose to keep it. You can delete a kept one, or an unfinished download, under **Saved restore images** in the Mac's settings or in About Hiramasa.
 
 ## Using the Mac
 
@@ -156,7 +156,7 @@ macOS のバージョンは、Apple が公開している Apple シリコン用�
 | CPU | FP16 とドット積命令を備えた ARMv8.2 以降。目安は Snapdragon 845（2018 年）以降と、同世代のほかのチップ |
 | GPU | Vulkan 1.2 対応。確認済みは Adreno で、Adreno ではカスタムの Turnip ドライバも読み込めます |
 | メモリ | 8 GB 以上がおすすめです。macOS 26 だけで 4 GB 使います |
-| ストレージ | macOS 27 のインストール中は約 52 GB（macOS 26 は約 46 GB、macOS 13 は約 38 GB）、インストール後は約 20 GB |
+| ストレージ | macOS 27 のインストール中は約 57 GB（macOS 26 は約 47 GB、macOS 13 は約 34 GB）。インストール後の Mac は約 28 GB（同じ順に約 23 GB、約 19 GB） |
 
 GPU は、ドライバも大事です。端末によっては、標準のドライバが Vulkan 1.1 までしか対応していません（Xiaomi Pad 6 の Adreno 650 など）。その場合、macOS のインストールや起動はできても、画面は黒いままです。Adreno なら、オープンソースの Turnip ドライバで表示できます。Mac の **GPU ドライバ** で Turnip をダウンロードし、**使用** をタップしてください。端末の標準ドライバが古いときは、インストールの前と Mac の設定で Hiramasa が警告します。
 
@@ -183,7 +183,7 @@ GPU は、ドライバも大事です。端末によっては、標準のドラ�
 3. macOS のバージョン、名前、割り当てるメモリ、ディスクの大きさを選びます。メモリの選択肢は、端末の余裕に合わせて色分けされています。
 4. インストールを始めます。1 時間ほどかかるので、アプリを開いたまま充電しておいてください。
 
-復元イメージ（12〜25 GB）は、「残す」を選んでいなければ、インストールが終わると自動で削除されます。残したイメージや途中までのダウンロードは、Mac の設定か「Hiramasa について」の **保存されている復元イメージ** から削除できます。
+復元イメージ（12〜27 GB）は、「残す」を選んでいなければ、インストールが終わると自動で削除されます。残したイメージや途中までのダウンロードは、Mac の設定か「Hiramasa について」の **保存されている復元イメージ** から削除できます。
 
 ### Mac の操作
 

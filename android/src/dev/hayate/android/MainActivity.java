@@ -690,6 +690,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         bootPanel.setVisibility(View.VISIBLE);
         bootTitle.setText(why);
         bootSpinner.setVisibility(View.GONE);
+        bootPanel.setBackground(Ui.round(0xe6141418, 28)); // over the Mac's last picture, whatever it shows
         if (bootHomeBtn == null) {
             bootHomeBtn = Ui.pill(this, R.drawable.ic_home, getString(R.string.boot_go_home), true, v -> goHome(true));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(

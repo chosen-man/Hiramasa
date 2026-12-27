@@ -60,6 +60,12 @@ final class Catalog {
             return major >= 26 ? SUPPORTED : UNTESTED;
         }
 
+        /** What a Mac with it takes up on this phone, with some to spare for its first start. Measured after installing: 13.0.1 18.5 GB,
+            26.6.2 23 GB, 27.2 27.5 GB (images of 12.2, 19.8 and 25.6 GB). */
+        long installedBytes() {
+            return 13_000_000_000L + bytes / 10 * 7;
+        }
+
         /** Where its download goes in the app's storage. */
         File file(Context c) {
             File d = new File(c.getFilesDir(), "restore-images");

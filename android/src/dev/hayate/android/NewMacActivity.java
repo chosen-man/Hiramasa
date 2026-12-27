@@ -59,6 +59,7 @@ public final class NewMacActivity extends Activity {
         volatile File dir;
         volatile boolean vkTooOld;
         final long[] stageStart = new long[STAGES];
+        volatile long ended;
 
         Job(Catalog.Release release, String name, boolean local) {
             this.release = release;
@@ -309,7 +310,7 @@ public final class NewMacActivity extends Activity {
         }
         Catalog.Release r = chosen;
         boolean local = r.local(this) != null;
-        long need = (local ? 0 : r.bytes) + (24L << 30);
+        long need = (local ? 0 : r.bytes) + r.installedBytes();
         long free = new StatFs(getFilesDir().getPath()).getAvailableBytes();
         if (free < need) {
             alert(getString(R.string.new_no_space_title), getString(R.string.new_no_space, r.name(), Ui.bytes(need), Ui.bytes(free)));
@@ -473,6 +474,11 @@ public final class NewMacActivity extends Activity {
                 stageBadgeNum[i].setTextColor(now ? Ui.ON_PRIMARY : Ui.DIM);
             }
 
+            if ((done || failedHere) && j.stageStart[i] != 0) { // how long it took, in place of the estimate
+                long end = j.finished ? j.ended : System.currentTimeMillis();
+                for (int k = STAGES - 1; k > i; k--) if (j.stageStart[k] != 0) end = j.stageStart[k];
+                stageNote[i].setText(getString(R.string.inst_minutes, Math.max(1, Math.round((end - j.stageStart[i]) / 60000f))));
+            }
             stageTitle[i].setTypeface(now ? Ui.medium() : Typeface.DEFAULT);
             stageTitle[i].setTextColor(now || failedHere ? Ui.TEXT : Ui.DIM);
             stageBar[i].setVisibility(now ? View.VISIBLE : View.GONE);
@@ -670,6 +676,7 @@ public final class NewMacActivity extends Activity {
             j.message = e.getMessage() != null ? e.getMessage() : e.toString();
             j.ok = false;
         }
+        j.ended = System.currentTimeMillis();
         j.finished = true;
         c.stopService(new Intent(c, MacService.class));
     }
