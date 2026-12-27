@@ -57,10 +57,11 @@ public final class HomeActivity extends Activity {
     }
 
     /** Debug builds only, for screenshots from adb (no taps there):
-        am start -n dev.hayate.android/.HomeActivity --es debug_open new|settings|app_settings|gpu|about|licenses[N]|theme=0..2|diagnose|install=BUILD [--es name N --es env "K=V;K=V"] */
+        am start -n dev.hayate.android/.HomeActivity --es debug_open new|settings|app_settings|gpu|about|licenses[N]|theme=0..2|diagnose|install=BUILD [--es name N --es env "K=V;K=V"] [--ei scroll DP] */
     private void debugOpen(Intent in) {
         String what = in != null ? in.getStringExtra("debug_open") : null;
         if (what == null) return;
+        Ui.debugScroll = in.getIntExtra("scroll", 0);
         List<Machines.Mac> macs = Machines.all(this);
         if (what.equals("new")) startActivity(new Intent(this, NewMacActivity.class));
         else if (what.equals("gpu") && !macs.isEmpty())
@@ -142,7 +143,8 @@ public final class HomeActivity extends Activity {
             row.addView(card(m, isRunning, running), cp);
         }
         if (pairs && cards % 2 == 1) {
-            LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0, 1, 1);
+            // as high as the row, like the card: the row takes its height from a child that has one of its own
+            LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1);
             cp.leftMargin = gap;
             row.addView(new View(this), cp);
         }

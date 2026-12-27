@@ -281,6 +281,9 @@ final class Ui {
         return tv;
     }
 
+    /** Debug builds (HomeActivity.debugOpen): how far down the next screen is shown, in dp. */
+    static int debugScroll;
+
     /** A screen: its bar (Back and the title; on Home the title alone), and a scrolling column of a readable width. */
     static final class Page {
         final ScrollView scroll;
@@ -358,6 +361,11 @@ final class Ui {
             a.setContentView(frame);
             styleWindow(a, PAGE);
             margins();
+            if (debugScroll > 0 && showBack) {
+                int to = dp(a, debugScroll);
+                scroll.postDelayed(() -> scroll.scrollTo(0, to), 500);
+                debugScroll = 0;
+            }
         }
 
         /** The margin on each side: 16 dp, 24 on a wide window, and more once the column is wide enough to read. */
