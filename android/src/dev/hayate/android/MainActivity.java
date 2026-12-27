@@ -458,7 +458,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
             return;
         }
         int ram = in.getIntExtra("ram", mac.ramMb);
-        macCpus = mac.cpus;
+        macCpus = in.getIntExtra("cpus", mac.cpus); // tests
         Machines.Suspended was = Machines.Suspended.read(mac);
         if (was != null) {
             screen = new int[] {was.width, was.height, was.widthMm, was.heightMm};
@@ -487,6 +487,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         MacService.start(this, mac.name);
         Native.setEnv("HAYATE_CPUS=" + macCpus);
         Native.setEnv("HV_CURSOR_SCALE=" + mac.cursorScale);
+        Native.setEnv("HV_DIRECT=" + (mac.direct ? 2 : 0));
         Native.setEnv(Machines.ramFileEnv(this, mac.storageMemory, ram));
         // Apply selected custom Vulkan driver (e.g. Mesa Turnip via libadrenotools), if configured.
         String drvEnv = GpuDrivers.envForDriver(this, mac.gpuDriverId);

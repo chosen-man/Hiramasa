@@ -44,7 +44,7 @@ $libs=@('libhayate.so')
 if(-not $release){ Copy-Item (Join-Path $repo 'tools\device\m2v-tool.sh') (Join-Path $out 'lib\arm64-v8a\libm2vtool.so'); $libs+='libm2vtool.so' }
 # libadrenotools hooks + custom Vulkan loader shim (next to libhayate.so when built with Henge Makefile)
 $libDir = Split-Path -Parent $lib
-foreach($extra in 'libhook_impl.so','libmain_hook.so','libfile_redirect_hook.so','libhayate_vk_shim.so'){
+foreach($extra in 'libhook_impl.so','libmain_hook.so','libfile_redirect_hook.so','libhayate_vk_shim.so','libhayate_at.so'){
   $srcExtra = Join-Path $libDir $extra
   if(Test-Path $srcExtra){
     & (Join-Path $ndkbin 'llvm-strip.exe') $strip -o (Join-Path $out "lib\arm64-v8a\$extra") $srcExtra

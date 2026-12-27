@@ -3,6 +3,16 @@ package dev.hayate.android;
 /** libhayate.so: Henge's native ARM64 JIT engine + Hayate Vulkan GPU replayer, one Mac per process (":vm"). */
 final class Native {
     static {
+        // The Macs' process: the engine is loaded so that macOS's programs can run on the CPU itself (its core/direct.c), beside
+        // the places they use and with its variables where its other processes see them. Whether they do is said at the start.
+        if (android.app.Application.getProcessName().endsWith(":vm")) {
+            try {
+                android.system.Os.setenv("HV_DIRECT", "2", true);
+                System.loadLibrary("hayate_at");
+            } catch (android.system.ErrnoException | UnsatisfiedLinkError ignored) {
+                // an engine without it
+            }
+        }
         System.loadLibrary("hayate");
     }
 
@@ -24,6 +34,9 @@ final class Native {
 
     /** Sets an engine knob (HV_SWITCH_FLUSH...) while the Mac runs: 1 if the name is known. Test builds only use it. */
     static native int knob(String name, int value);
+
+    /** The CPU time (clock ticks) of the processes that run macOS's programs beside this one, 0 without any. */
+    static native int copyTicks();
 
     static native void setSurface(Object surface);
 

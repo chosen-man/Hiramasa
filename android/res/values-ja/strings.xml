@@ -271,8 +271,10 @@
     <string name="about_notices">サードパーティのライセンス表示</string>
     <string name="about_legal">Hiramasa は Apple とは関係がなく、Apple の承認も受けていません。Apple、Mac、macOS は Apple Inc. の商標です。macOS のライセンスでは、仮想化は Apple ブランドのハードウェア上でのみ認められています。ライセンスの順守は利用者の責任となります。</string>
     <string name="home_about">Hiramasa について</string>
-    <string name="settings_storage_memory">ストレージをメモリとして使う</string>
-    <string name="settings_storage_memory_note">Mac のメモリをスマートフォンのストレージ上のファイルに置きます。メモリが足りないときに Android に終了させられにくくなりますが、動作は遅くなり、ストレージへの書き込みが増えます。次回の起動から有効です。</string>
+    <string name="settings_direct">プログラムを直接実行</string>
+    <string name="settings_direct_note">macOS のプログラムを変換せず、このスマートフォンの CPU でそのまま実行するため、動作が速くなります。macOS の動作がおかしい場合は、オフにしてみてください。次回の起動から適用されます。</string>
+    <string name="settings_storage_memory">ストレージをメモリとして使用</string>
+    <string name="settings_storage_memory_note">Mac のメモリをスマートフォンのストレージ上のファイルに置きます。メモリ不足時に Hiramasa が Android に終了されにくくなりますが、Mac の動作が大幅に遅くなり、ストレージへの書き込みが増えます。次回の起動から適用されます。</string>
     <string name="settings_title">設定</string>
     <string name="settings_section_hud">パフォーマンス表示</string>
     <string name="settings_hud">オーバーレイを表示</string>

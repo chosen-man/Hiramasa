@@ -114,7 +114,7 @@ public final class AboutActivity extends Activity {
             runOnUiThread(() -> {
                 diagnosing = false;
                 if (isFinishing() || isDestroyed() || !shareAfter) return;
-                LogShare.share(this, "diagnostics.txt", "install.log", "hayate-err.log", "hayate-serial.log");
+                LogShare.share(this, "diagnostics.txt", "install.log", "hayate-err.log", "hayate-err-1.log", "hayate-serial.log");
             });
         }, "hiramasa-diagnose").start();
     }

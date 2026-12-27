@@ -87,6 +87,11 @@ public final class MacSettingsActivity extends Activity {
                 save();
                 cpuWarning.setVisibility(Machines.heavyCpus(v) ? View.VISIBLE : View.GONE);
             }).addView(cpuWarning);
+        Switch direct = Ui.toggleRow(hw, getString(R.string.settings_direct), getString(R.string.settings_direct_note), mac.direct);
+        direct.setOnCheckedChangeListener((b, on) -> {
+            mac.direct = on;
+            save();
+        });
         Switch onStorage = Ui.toggleRow(hw, getString(R.string.settings_storage_memory), getString(R.string.settings_storage_memory_note), mac.storageMemory);
         onStorage.setOnCheckedChangeListener((b, on) -> {
             mac.storageMemory = on;
@@ -199,7 +204,7 @@ public final class MacSettingsActivity extends Activity {
             save();
         });
         Ui.addRow(other, Ui.iconRow(this, R.drawable.ic_share, getString(R.string.logs_share), null, Ui.TEXT, true,
-            v -> LogShare.share(this, "hayate-err.log", "hayate-serial.log", "install.log")));
+            v -> LogShare.share(this, "hayate-err.log", "hayate-err-1.log", "hayate-serial.log", "install.log")));
         col.addView(other);
 
         // Storage

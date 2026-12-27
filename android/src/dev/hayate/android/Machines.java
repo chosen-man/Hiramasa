@@ -51,8 +51,10 @@ final class Machines {
         /** How many times bigger than macOS draws it the pointer is shown (1 to 4; HV_CURSOR_SCALE). */
         int cursorScale;
         /** The Mac's memory in a file on the phone's storage ({@link #ramFileEnv}): slower, but
-         *  Android does not count it as Hiramasa's memory. On unless chosen on phones with 8 GB or less. */
+         *  Android does not count it as Hiramasa's memory. On unless chosen on phones with less than 8 GB. */
         boolean storageMemory;
+        /** macOS's programs run on the phone's CPU itself where it can (the engine's core/direct.c); else all is translated. */
+        boolean direct;
 
         Mac(File dir) {
             this.dir = dir;
@@ -173,8 +175,17 @@ final class Machines {
     /** The least memory a Mac gets: macOS 27 is unusable with less. */
     static final int MIN_RAM_MB = 3072;
 
-    /** Storage memory is on unless chosen on phones with 8 GB or less. */
+    /**
+     * Storage memory is on unless chosen on phones with less than 8 GB. With 8, macOS hands memory back when the
+     * phone runs short; Android may still end the Mac under load, but storage memory made every start and app
+     * many times slower.
+     */
     static boolean storageMemoryByDefault(Context c) {
+        return nominalRamGb(c) < 8;
+    }
+
+    /** An installation has nothing to hand back yet: storage up to 8 GB. */
+    static boolean storageMemoryForInstall(Context c) {
         return nominalRamGb(c) <= 8;
     }
 
@@ -325,7 +336,9 @@ final class Machines {
         Mac m = new Mac(dir);
         m.name = p.getString(k + "name", dir.getName());
         m.ramMb = Math.max(MIN_RAM_MB, Math.min(p.getInt(k + "ram", defaultRamMb(c)), maxRamMb(c)));
-        m.storageMemory = p.getBoolean(k + "storageMemory", storageMemoryByDefault(c));
+        // "storageMemory", up to 0.2.0, was saved as on for every Mac of an 8 GB phone, chosen or not
+        m.storageMemory = p.getBoolean(k + "memoryOnStorage", p.getBoolean(k + "storageMemory", storageMemoryByDefault(c)) && nominalRamGb(c) != 8);
+        m.direct = p.getBoolean(k + "direct", true);
         m.cpus = Math.max(1, Math.min(p.getInt(k + "cpus", defaultCpus()), maxCpus()));
         m.reverseScroll = p.getBoolean(k + "reverseScroll", false);
         m.verboseBoot = p.getBoolean(k + "verboseBoot", false);
@@ -343,7 +356,8 @@ final class Machines {
         prefs(c).edit()
             .putString(k + "name", m.name)
             .putInt(k + "ram", m.ramMb)
-            .putBoolean(k + "storageMemory", m.storageMemory)
+            .putBoolean(k + "memoryOnStorage", m.storageMemory)
+            .putBoolean(k + "direct", m.direct)
             .putInt(k + "cpus", m.cpus)
             .putBoolean(k + "reverseScroll", m.reverseScroll)
             .putBoolean(k + "verboseBoot", m.verboseBoot)

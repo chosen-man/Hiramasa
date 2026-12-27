@@ -164,7 +164,7 @@ final class PerfHud extends View {
         }
     }
 
-    /** This process's CPU time (user + system) in clock ticks, or -1. */
+    /** The CPU time (user + system) of this process and its copies in clock ticks, or -1. */
     private static long cpuTicks() {
         String s = read("/proc/self/stat");
         if (s == null) return -1;
@@ -172,7 +172,7 @@ final class PerfHud extends View {
         if (p < 0) return -1;
         String[] f = s.substring(p + 2).trim().split(" +");
         try {
-            return Long.parseLong(f[11]) + Long.parseLong(f[12]);
+            return Long.parseLong(f[11]) + Long.parseLong(f[12]) + Native.copyTicks();
         } catch (Exception e) {
             return -1;
         }
