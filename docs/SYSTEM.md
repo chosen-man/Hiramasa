@@ -391,7 +391,7 @@ second where the fingers were 8 ms ago, and lets the page glide on after them. W
   that shows 60 pictures at 60 Hz would need it.
 - Measured with `HV_SHOW_TRACE` and `tools/scroll-trace.py`, which follow a page through every frame given to the window: on a Mac
   gone on from a suspended state, 0-5 % of the pictures come late (over 25 ms after the last), on a page of 600 cards with shadows and a
-  blurred bar 0-2 % once it has loaded. While macOS is busy it is much more: 32-81 % right after a start, 18-20 % after 3 minutes, 10 % after 5-6.
+  blurred bar 0-2 % once it has loaded. While macOS is busy it is more: 42-62 % right after the first login, with all four CPUs at work, 4-17 % a minute later.
 
 The app is now Henge's Android UI in Japanese: a home screen (`HomeActivity`, the Macs in
 files/machines), per-Mac settings (`MacSettingsActivity`: memory, resolution, touch mode, tracking
