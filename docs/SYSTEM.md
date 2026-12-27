@@ -372,6 +372,27 @@ position in the Mac's pixels, so a touch puts it where the finger is and relativ
 trackpad mode, a captured mouse, the FIFO's `m`) moves it from where it is. Keys go to the USB
 keyboard by Linux code (122/123 are LANG1/LANG2, a JIS Mac's かな/英数). The FIFO gained `p X Y`.
 
+Two fingers scroll as on a Mac's trackpad since 0.3.0 (before, they turned the tablet's wheel, a notch every 14 dp: the page
+stood still in half of the pictures and then jumped). A fourth USB device, vendor 0x05ac and product 0x8106, is what macOS's own
+`AppleVirtualPlatformHIDEventDriver` looks for (in the kernels of macOS 15.6 and 27.2; 13 was not looked at): its reports are
+finished scroll events, with a distance in points and the gesture's phase. The driver sets the device's feature to 1, and only from
+then on the app uses it; otherwise the fingers turn the wheel as before. `android/host/fingers.c` in the engine asks 120 times a
+second where the fingers were 8 ms ago, and lets the page glide on after them. What was found on the way (macOS 27.2):
+
+- macOS makes 10 points of 1.0 (16.16) and a whole point of any part of one, so reports carry whole points.
+- Safari does not follow a glide's events: it takes the *unaccelerated* movement of the first one and goes on by itself through a
+  Mac's curve for a trackpad. `unaccelerated()` in `devices/xhci.c` is that curve backwards, measured: a flick at 400, 1000, 2000,
+  4000 and 6700 points/s glides on at 1.8, 1.1, 1.0, 1.1 and 1.0 times that speed.
+- It also takes the end of a glide's events for its own to choose; only fingers put down again (`MAY_BEGIN`) stop it.
+- The phone's screen: asked for 60 pictures a second it shows every other of the Mac's 60 some 33 ms after the last (two clocks that
+  drift, and the swapchain drops what it cannot show): 24-63 % come on time against 85-90 % at 120. The Fold7 goes to 120 by itself
+  as soon as pictures come, stays there (12 s of scrolling) and falls to 24 at rest. Asking for 120 (`ANativeWindow_setFrameRate`)
+  gained nothing there, and the screen did not come down again after the request was taken back; so nothing is asked for. A phone
+  that shows 60 pictures at 60 Hz would need it.
+- Measured with `HV_SHOW_TRACE` and `tools/scroll-trace.py`, which follow a page through every frame given to the window: on a Mac
+  gone on from a suspended state, 0-5 % of the pictures come late (over 25 ms after the last), on a page of 600 cards with shadows and a
+  blurred bar 0-2 % once it has loaded. While macOS is busy it is much more: 32-81 % right after a start, 18-20 % after 3 minutes, 10 % after 5-6.
+
 The app is now Henge's Android UI in Japanese: a home screen (`HomeActivity`, the Macs in
 files/machines), per-Mac settings (`MacSettingsActivity`: memory, resolution, touch mode, tracking
 speed, scrolling direction, verbose boot), the session (`MainActivity` in ":vm", kept in front by

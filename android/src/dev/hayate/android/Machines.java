@@ -340,7 +340,8 @@ final class Machines {
         m.storageMemory = p.getBoolean(k + "memoryOnStorage", p.getBoolean(k + "storageMemory", storageMemoryByDefault(c)) && nominalRamGb(c) != 8);
         m.direct = p.getBoolean(k + "direct", true);
         m.cpus = Math.max(1, Math.min(p.getInt(k + "cpus", defaultCpus()), maxCpus()));
-        m.reverseScroll = p.getBoolean(k + "reverseScroll", false);
+        // "reverseScroll", up to 0.2.0, was what made the content follow the fingers: now it does so by itself
+        m.reverseScroll = p.getBoolean(k + "scrollAgainst", false);
         m.verboseBoot = p.getBoolean(k + "verboseBoot", false);
         m.trackpadPercent = p.getInt(k + "trackpad", 100);
         m.screen = p.getInt(k + "screen", SCREEN_WIDE); // 16:9 (1920 x 1080) on every phone unless chosen otherwise
@@ -359,7 +360,7 @@ final class Machines {
             .putBoolean(k + "memoryOnStorage", m.storageMemory)
             .putBoolean(k + "direct", m.direct)
             .putInt(k + "cpus", m.cpus)
-            .putBoolean(k + "reverseScroll", m.reverseScroll)
+            .putBoolean(k + "scrollAgainst", m.reverseScroll)
             .putBoolean(k + "verboseBoot", m.verboseBoot)
             .putInt(k + "trackpad", m.trackpadPercent)
             .putInt(k + "screen", m.screen)

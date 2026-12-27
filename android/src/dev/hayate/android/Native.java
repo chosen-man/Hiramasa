@@ -62,6 +62,20 @@ final class Native {
     static native void wheel(int vertical, int horizontal);
 
     /**
+     * Two fingers are down, to scroll as on a Mac's trackpad: what is under them follows dot by dot, and glides on when
+     * they leave. Less than {@code slop} is no movement yet. False: this macOS has no driver for it (or it still
+     * starts), and the fingers have to turn a wheel. Distances in macOS's points, times in {@link System#nanoTime}'s.
+     */
+    static native boolean fingersDown(float slop);
+
+    static native void fingersMove(float dx, float dy, long nanos);
+
+    static native void fingersUp(long nanos, boolean glide);
+
+    /** A finger came down: what glides stands still. True: something did glide. */
+    static native boolean fingersStop();
+
+    /**
      * Multi-touch digitizer frame (USB HID Usage Page 0x0D / Usage 0x04 Touch Screen, up to 10 contacts).
      * {@code xs}/{@code ys} are 0..32767 across the display; {@code states} bit 0 = tip, bit 1 = in range, bit 2 = confidence.
      */

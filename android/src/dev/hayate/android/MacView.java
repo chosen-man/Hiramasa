@@ -1,6 +1,7 @@
 package dev.hayate.android;
 
 import android.content.Context;
+import android.os.Build;
 import android.text.InputType;
 import android.view.HapticFeedbackConstants;
 import android.view.InputDevice;
@@ -40,7 +41,10 @@ final class MacView extends SurfaceView {
 
     /** The Mac's screen in pixels: touches map onto it. */
     int macW = 1920, macH = 1080;
+    /** The Mac's pixels in one of macOS's points: two on a sharp (HiDPI) screen. */
+    int perPoint = 1;
     int mode = Machines.TOUCH_DIRECT;
+    /** Two fingers move the content against them. */
     boolean reverseScroll;
     float speed = 1f;
     /** Called for a three-finger tap. */
@@ -51,6 +55,8 @@ final class MacView extends SurfaceView {
     private long downAt, lastAt;
     private int maxFingers;
     private boolean moved, dragging, longPressed;
+    /** Two fingers scroll as on a Mac's trackpad; otherwise (scrolling false) they turn a wheel. */
+    private boolean scrolling, stoppedGlide;
     private int mouseButtons;
     private float mouseResidueX, mouseResidueY, wheelY, wheelX;
     /** Active stylus press button (-1 when up, 0 left, 1 right). */
@@ -93,6 +99,11 @@ final class MacView extends SurfaceView {
 
     private int macY(float y) {
         return Math.max(0, Math.min(macH - 1, Math.round(y * macH / Math.max(1, getHeight()))));
+    }
+
+    /** How many of macOS's points one of the view's pixels is. */
+    private float points() {
+        return (float) macW / perPoint / Math.max(1, getWidth());
     }
 
     private float dp(float v) {
@@ -208,7 +219,8 @@ final class MacView extends SurfaceView {
                 lastY = startY = e.getY();
                 downAt = lastAt = now;
                 maxFingers = 1;
-                moved = dragging = longPressed = false;
+                moved = dragging = longPressed = scrolling = false;
+                stoppedGlide = Native.fingersStop();
                 scrollX = scrollY = heldX = heldY = smoothX = smoothY = 0;
                 if (direct) {
                     // A second tap close to the first: the same point, so macOS sees a double click.
@@ -237,6 +249,8 @@ final class MacView extends SurfaceView {
                     dragging = false;
                 }
                 if (direct) pointerTo(macX(lastX), macY(lastY)); // scroll what is under the fingers
+                if (n == 2) scrolling = Native.fingersDown(moved ? 0 : dp(8) * points());
+                else Native.fingersStop();
                 break;
             case MotionEvent.ACTION_MOVE: {
                 float x = n > 1 ? average(e, true, -1) : e.getX(), y = n > 1 ? average(e, false, -1) : e.getY();
@@ -262,13 +276,22 @@ final class MacView extends SurfaceView {
                     }
                 } else if (n == 2) {
                     // Natural scrolling: content follows the fingers.
+                    if (scrolling) {
+                        float r = (reverseScroll ? -1 : 1) * points();
+                        Native.fingersMove(r * dx, r * dy, nanos(e));
+                        lastX = x;
+                        lastY = y;
+                        lastAt = now;
+                        break;
+                    }
                     float step = dp(SCROLL_STEP_DP);
                     scrollX += dx;
                     scrollY += dy;
                     int sy = (int) (scrollY / step), sx = (int) (scrollX / step);
                     if (sy != 0 || sx != 0) {
-                        if (reverseScroll) Keys.wheel(-sy, sx);
-                        else Keys.wheel(sy, -sx);
+                        // macOS itself turns a wheel's direction round ("natural" scrolling, its default).
+                        if (reverseScroll) Keys.wheel(sy, -sx);
+                        else Keys.wheel(-sy, sx);
                         scrollY -= sy * step;
                         scrollX -= sx * step;
                     }
@@ -279,18 +302,20 @@ final class MacView extends SurfaceView {
                 break;
             }
             case MotionEvent.ACTION_POINTER_UP:
+                if (n == 2 && scrolling) Native.fingersUp(nanos(e), true);
                 lastX = average(e, true, e.getActionIndex());
                 lastY = average(e, false, e.getActionIndex());
                 break;
             case MotionEvent.ACTION_UP:
             case MotionEvent.ACTION_CANCEL:
                 removeCallbacks(longPress);
+                if (e.getActionMasked() == MotionEvent.ACTION_CANCEL) Native.fingersStop();
                 if (!direct && maxFingers == 1 && (heldX != 0 || heldY != 0) && moved) movePointer(heldX, heldY, now - lastAt);
                 long held = now - downAt;
                 if (dragging) {
                     if (direct) pointerTo(macX(e.getX()), macY(e.getY()));
                     Keys.mouseButton(0, false);
-                } else if (!moved && !longPressed && held < TAP_MS && e.getActionMasked() == MotionEvent.ACTION_UP) {
+                } else if (!moved && !longPressed && !(stoppedGlide && maxFingers == 1) && held < TAP_MS && e.getActionMasked() == MotionEvent.ACTION_UP) {
                     if (maxFingers == 1) {
                         click(0);
                         if (direct) {
@@ -312,6 +337,10 @@ final class MacView extends SurfaceView {
                 break;
         }
         return true;
+    }
+
+    private static long nanos(MotionEvent e) {
+        return Build.VERSION.SDK_INT >= 34 ? e.getEventTimeNanos() : e.getEventTime() * 1000000;
     }
 
     /** The pointers' average x (or y), leaving out pointer {@code skip} (-1: none). */

@@ -331,6 +331,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         macHMm = hMm;
         display.macW = w;
         display.macH = h;
+        display.perPoint = macWMm > 0 ? 2 : 1;
         try {
             Files.write(new File(getFilesDir(), "screen").toPath(), (macW + "x" + macH).getBytes(StandardCharsets.UTF_8));
         } catch (Exception ignored) {
@@ -474,6 +475,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         macHMm = screen[3];
         display.macW = macW;
         display.macH = macH;
+        display.perPoint = macWMm > 0 ? 2 : 1;
         root.requestLayout();
         String args = in.getStringExtra("bootArgs");
         String gpu = in.getStringExtra("gpu");
@@ -512,6 +514,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         }
         display.macW = macW;
         display.macH = macH;
+        display.perPoint = macWMm > 0 ? 2 : 1;
         root.requestLayout();
     }
 
@@ -940,7 +943,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         int gap = Ui.dp(this, 8), side = Math.max(0, (root.getWidth() - on.width) / 2);
         int over = on.gravity == Gravity.CENTER ? Math.max(0, (root.getHeight() - on.height) / 2) : 0;
         int under = Math.max(0, root.getHeight() - over - on.height);
-        float point = (float) on.height / macH * (macWMm > 0 ? 2 : 1); // of macOS: two pixels on a sharp (HiDPI) screen
+        float point = (float) on.height / macH * display.perPoint; // of macOS
         int left = Math.max(side, cutout.left) + gap, end = Math.max(side, cutout.right) + gap;
         int top = Math.max(over + Math.round(MENU_BAR * point), cutout.top) + gap;
         int low = Math.max(under + Math.round(DOCK * point), cutout.bottom) + gap;

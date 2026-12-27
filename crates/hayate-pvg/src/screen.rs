@@ -578,6 +578,7 @@ fn display_thread(display: Arc<Display>, window: Window) {
         }
         if let Some(lite) = front.lite {
             draw(&window, &front, &lite);
+            trace(&front);
         }
         // Not kept while idle: the frame buffer goes back to the conversion's pool.
         front.pixels = Arc::new(Vec::new());
@@ -589,6 +590,26 @@ impl Drop for Screen {
         self.display.frame.lock().unwrap().quit = true;
         self.display.wake.notify_one();
     }
+}
+
+/// HV_SHOW_TRACE=FILE: when each frame went to the window, and four of its columns (green): how far a page moved from one to
+/// the next is found in them afterwards (tools/scroll-trace.py).
+fn trace(f: &Frame) {
+    static OUT: std::sync::OnceLock<Option<Mutex<(std::fs::File, u64)>>> = std::sync::OnceLock::new();
+    let out = OUT.get_or_init(|| std::fs::File::create(std::env::var_os("HV_SHOW_TRACE")?).ok().map(|o| Mutex::new((o, 0))));
+    let Some(out) = out else { return };
+    let mut out = out.lock().unwrap();
+    let (px, w, h) = (f.pixels.bytes(), f.width as usize, f.height as usize);
+    if out.1 == f.serial || px.len() < w * h * 4 {
+        return;
+    }
+    out.1 = f.serial;
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_micros() as u64);
+    let mut rec = [now, h as u64].iter().flat_map(|v| v.to_le_bytes()).collect::<Vec<u8>>();
+    for x in [w * 5 / 20, w * 8 / 20, w * 11 / 20, w * 14 / 20] {
+        rec.extend((0..h).map(|y| px[(y * w + x) * 4 + 1]));
+    }
+    let _ = std::io::Write::write_all(&mut out.0, &rec);
 }
 
 /// The frame with the pointer over it, to the app's window (if it has one): the display thread's work.
