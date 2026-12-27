@@ -143,10 +143,11 @@ public final class HomeActivity extends Activity {
             row.addView(card(m, isRunning, running), cp);
         }
         if (pairs && cards % 2 == 1) {
-            // as high as the row, like the card: the row takes its height from a child that has one of its own
+            // as high as the row, like the card: the row would take the height of a child that has one of its own. A Space, for a plain
+            // View asks for all there is.
             LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1);
             cp.leftMargin = gap;
-            row.addView(new View(this), cp);
+            row.addView(new android.widget.Space(this), cp);
         }
     }
 
