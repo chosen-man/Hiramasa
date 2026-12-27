@@ -22,9 +22,6 @@ import android.view.inputmethod.InputMethodManager;
  * clicks there, moving drags (the button held), a long press right-clicks, two fingers scroll, a
  * two-finger tap right-clicks and a three-finger tap shows or hides the keyboard.
  *
- * <p>Native touch ({@link Machines#TOUCH_NATIVE}): sends up to 10-finger USB HID Multi-Touch
- * Digitizer reports directly to macOS without moving the mouse cursor.
- *
  * <p>Trackpad ({@link Machines#TOUCH_TRACKPAD}): one finger moves the pointer, a tap clicks, a long
  * press then moving drags, two fingers scroll, a two-finger tap right-clicks, a three-finger tap
  * shows the keyboard. A gesture that has had two fingers never moves the pointer, and one finger's
@@ -61,8 +58,6 @@ final class MacView extends SurfaceView {
     private float mouseResidueX, mouseResidueY, wheelY, wheelX;
     /** Active stylus press button (-1 when up, 0 left, 1 right). */
     private int stylusButton = -1;
-    /** Reusable buffers for native multi-touch HID digitizer frames (zero per-event allocation). */
-    private final int[] touchIds = new int[10], touchXs = new int[10], touchYs = new int[10], touchStates = new int[10];
     /** The last tap (direct touch), so a double tap clicks twice at the same point. */
     private long lastTapAt;
     private int lastTapMacX, lastTapMacY;
@@ -135,27 +130,6 @@ final class MacView extends SurfaceView {
         return t == MotionEvent.TOOL_TYPE_STYLUS || t == MotionEvent.TOOL_TYPE_ERASER;
     }
 
-    private void sendNativeTouch(MotionEvent e) {
-        int action = e.getActionMasked();
-        int liftedIndex = action == MotionEvent.ACTION_POINTER_UP ? e.getActionIndex() : -1;
-        int n = Math.min(e.getPointerCount(), touchIds.length);
-        float w = Math.max(1, getWidth() - 1);
-        float h = Math.max(1, getHeight() - 1);
-        for (int i = 0; i < n; i++) {
-            touchIds[i] = e.getPointerId(i) & 0xff;
-            touchXs[i] = Math.max(0, Math.min(32767, Math.round(e.getX(i) * 32767f / w)));
-            touchYs[i] = Math.max(0, Math.min(32767, Math.round(e.getY(i) * 32767f / h)));
-            if (action == MotionEvent.ACTION_CANCEL) {
-                touchStates[i] = 0; // tip=0, inRange=0, confidence=0 (palm/system cancel)
-            } else if (action == MotionEvent.ACTION_UP || i == liftedIndex) {
-                touchStates[i] = 4; // tip=0, inRange=0, confidence=1 (clean lift)
-            } else {
-                touchStates[i] = 7; // tip=1, inRange=1, confidence=1 (active contact)
-            }
-        }
-        Native.touchFrame(touchIds, touchXs, touchYs, touchStates, n);
-    }
-
     private boolean handleStylusTouch(MotionEvent e) {
         int action = e.getActionMasked();
         int x = macX(e.getX()), y = macY(e.getY());
@@ -205,10 +179,6 @@ final class MacView extends SurfaceView {
         }
         if (isStylus(e)) {
             return handleStylusTouch(e);
-        }
-        if (mode == Machines.TOUCH_NATIVE) {
-            sendNativeTouch(e);
-            return true;
         }
         int n = e.getPointerCount();
         long now = e.getEventTime();

@@ -88,8 +88,7 @@ final class SessionMenu {
         status.setPadding(Ui.dp(a, 12), 0, Ui.dp(a, 12), Ui.dp(a, 16));
         panel.addView(status);
 
-        int touchIcon = touchMode == Machines.TOUCH_TRACKPAD ? R.drawable.ic_trackpad
-            : touchMode == Machines.TOUCH_NATIVE ? R.drawable.ic_touch : R.drawable.ic_pointer;
+        int touchIcon = touchMode == Machines.TOUCH_TRACKPAD ? R.drawable.ic_trackpad : R.drawable.ic_pointer;
         String touchLabel = a.getString(Machines.touchLabelRes(touchMode));
 
         LinearLayout tiles = new LinearLayout(a);

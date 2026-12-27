@@ -790,9 +790,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
 
             @Override
             public void touchMode() {
-                if (display.mode == Machines.TOUCH_DIRECT) display.mode = Machines.TOUCH_NATIVE;
-                else if (display.mode == Machines.TOUCH_NATIVE) display.mode = Machines.TOUCH_TRACKPAD;
-                else display.mode = Machines.TOUCH_DIRECT;
+                display.mode = display.mode == Machines.TOUCH_DIRECT ? Machines.TOUCH_TRACKPAD : Machines.TOUCH_DIRECT;
                 if (mac != null) {
                     mac.touch = display.mode;
                     Machines.Mac now = Machines.load(MainActivity.this, mac.dir); // the settings screen may have changed the rest since the start

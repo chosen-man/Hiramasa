@@ -23,12 +23,10 @@ final class Machines {
     static final String STATE = "suspended.state", STATE_INFO = "suspended.info";
 
     static final int SCREEN_STANDARD = 0, SCREEN_SHARP = 1, SCREEN_WIDE = 2;
-    static final int TOUCH_DIRECT = 0, TOUCH_TRACKPAD = 1, TOUCH_NATIVE = 2;
+    static final int TOUCH_DIRECT = 0, TOUCH_TRACKPAD = 1;
 
     static int touchLabelRes(int mode) {
-        if (mode == TOUCH_TRACKPAD) return R.string.touch_trackpad;
-        if (mode == TOUCH_NATIVE) return R.string.touch_native;
-        return R.string.touch_direct;
+        return mode == TOUCH_TRACKPAD ? R.string.touch_trackpad : R.string.touch_direct;
     }
 
     /** One Mac and its settings. */
@@ -347,7 +345,7 @@ final class Machines {
         m.screen = p.getInt(k + "screen", SCREEN_WIDE); // 16:9 (1920 x 1080) on every phone unless chosen otherwise
         m.adaptiveDisplay = p.getBoolean(k + "adaptiveDisplay", false);
         m.gpuDriverId = p.getString(k + "gpuDriverId", "");
-        m.touch = p.getInt(k + "touch", TOUCH_DIRECT);
+        m.touch = p.getInt(k + "touch", TOUCH_DIRECT) == TOUCH_TRACKPAD ? TOUCH_TRACKPAD : TOUCH_DIRECT; // 2, up to 0.2.0: a touch screen, which macOS has no use for
         m.cursorScale = Math.max(1, Math.min(p.getInt(k + "cursorScale", 2), 4));
         return m;
     }

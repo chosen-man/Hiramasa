@@ -7,7 +7,6 @@
     <string name="home_section_macs">Macs</string>
     <string name="home_section_controls">Controls</string>
     <string name="home_empty">No Macs installed.</string>
-    <string name="home_controls_help">Direct pointer: tap to click, drag directly, long-press to right-click, two-finger scroll, two-finger tap to right-click, three-finger tap for keyboard.\nNative touch: forwards multi-touch directly as a USB HID touch screen (experimental; stock macOS 27 restricts external touch screens unless guest support is enabled).\nTrackpad: move the pointer with one finger, tap to click, long-press then drag.\nUse the bottom-right control dock for keyboard, special keys, input mode, settings, and power. Hardware keyboards, mice, and styluses also work directly.</string>
     <string name="home_running_badge">Running</string>
     <string name="home_disk_usage">%1$s / %2$s</string>
     <string name="home_cannot_start">Cannot start: %1$s</string>
@@ -20,7 +19,6 @@
     <string name="missing_file">%1$s is missing</string>
     <string name="summary_format">%1$s · %2$d×%3$d%4$s · %5$s</string>
     <string name="touch_direct">Direct pointer</string>
-    <string name="touch_native">Native touch</string>
     <string name="touch_trackpad">Trackpad</string>
 
     <!-- Settings screen -->
@@ -95,7 +93,6 @@
     <string name="settings_pointer_value">%d×</string>
     <string name="settings_pointer_value_native">%d× (macOS’s own)</string>
     <string name="settings_pointer_note">Takes effect at the next start. At 1×, macOS can enlarge the pointer itself: System Settings → Accessibility → Display → Pointer size.</string>
-    <string name="settings_input_note">Direct pointer: tap, drag, long-press right-click, and two-finger scroll everywhere. Native touch: sends USB HID multi-touch without warping the pointer (experimental; stock macOS 27 restricts external touch screens without guest-side support). Trackpad: use the whole screen like a MacBook trackpad. Switch anytime from the session menu.</string>
     <string name="settings_section_startup">Startup</string>
     <string name="settings_verbose_boot">Verbose boot</string>
     <string name="settings_verbose_boot_note">Show kernel boot logs instead of the Apple logo while starting macOS.</string>

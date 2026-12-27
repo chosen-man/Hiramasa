@@ -373,7 +373,7 @@ trackpad mode, a captured mouse, the FIFO's `m`) moves it from where it is. Keys
 keyboard by Linux code (122/123 are LANG1/LANG2, a JIS Mac's かな/英数). The FIFO gained `p X Y`.
 
 Two fingers scroll as on a Mac's trackpad since 0.3.0 (before, they turned the tablet's wheel, a notch every 14 dp: the page
-stood still in half of the pictures and then jumped). A fourth USB device, vendor 0x05ac and product 0x8106, is what macOS's own
+stood still in half of the pictures and then jumped). A third USB device, vendor 0x05ac and product 0x8106, is what macOS's own
 `AppleVirtualPlatformHIDEventDriver` looks for (in the kernels of macOS 15.6 and 27.2; 13 was not looked at): its reports are
 finished scroll events, with a distance in points and the gesture's phase. The driver sets the device's feature to 1, and only from
 then on the app uses it; otherwise the fingers turn the wheel as before. `android/host/fingers.c` in the engine asks 120 times a

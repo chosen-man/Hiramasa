@@ -7,7 +7,6 @@
     <string name="home_section_macs">Mac</string>
     <string name="home_section_controls">조작 방법</string>
     <string name="home_empty">설치된 Mac이 없습니다.</string>
-    <string name="home_controls_help">직접 포인터: 탭으로 클릭, 바로 드래그, 길게 눌러 우클릭, 두 손가락 스크롤, 두 손가락 탭으로 우클릭, 세 손가락 탭으로 키보드.\n네이티브 터치: USB HID 멀티터치 화면으로 직접 입력 전달(실험적: 기본 macOS 27에서는 외부 터치스크린이 제한됨).\n트랙패드: 한 손가락으로 포인터 이동, 탭으로 클릭, 길게 누른 후 드래그.\n오른쪽 하단 컨트롤 바에서 키보드, 특수 키, 입력 방식, 설정 및 전원 제어를 사용할 수 있습니다. 외장 키보드, 마우스, 스타일러스도 바로 지원합니다.</string>
     <string name="home_running_badge">실행 중</string>
     <string name="home_disk_usage">%1$s / %2$s</string>
     <string name="home_cannot_start">시작할 수 없음: %1$s</string>
@@ -20,7 +19,6 @@
     <string name="missing_file">%1$s 파일이 없습니다</string>
     <string name="summary_format">%1$s · %2$d×%3$d%4$s · %5$s</string>
     <string name="touch_direct">직접 포인터</string>
-    <string name="touch_native">네이티브 터치</string>
     <string name="touch_trackpad">트랙패드</string>
 
     <!-- Settings screen -->
@@ -95,7 +93,6 @@
     <string name="settings_pointer_value">%d배</string>
     <string name="settings_pointer_value_native">%d배 (macOS 기본 크기)</string>
     <string name="settings_pointer_note">다음 시작부터 적용됩니다. 1배로 두고 macOS의 시스템 설정 → 손쉬운 사용 → 디스플레이 → 포인터 크기에서 키울 수도 있습니다.</string>
-    <string name="settings_input_note">직접 포인터: 터치한 곳을 클릭·드래그·길게 눌러 우클릭·두 손가락 스크롤(모든 환경 호환). 네이티브 터치: 포인터 이동 없이 USB HID 멀티터치 직접 전송(실험적: 기본 macOS 27에서는 외부 터치스크린이 제한됨). 트랙패드: 화면 전체를 MacBook 트랙패드처럼 사용합니다. 실행 중에도 메뉴에서 전환할 수 있습니다.</string>
     <string name="settings_section_startup">시동</string>
     <string name="settings_verbose_boot">자세한 시동 표시</string>
     <string name="settings_verbose_boot_note">macOS 시동 중 Apple 로고 대신 커널 로그를 표시합니다.</string>

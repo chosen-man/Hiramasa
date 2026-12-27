@@ -7,7 +7,6 @@
     <string name="home_section_macs">Mac</string>
     <string name="home_section_controls">操作</string>
     <string name="home_empty">Mac がありません。</string>
-    <string name="home_controls_help">直接ポインタ: 触れた場所をクリック、そのままドラッグ、長押しで右クリック、2本指スクロール、2本指タップで右クリック、3本指タップでキーボード。\nネイティブタッチ: USB HID マルチタッチ画面として直接送信（実験的：標準状態の macOS 27 では外部タッチ入力にゲスト側の有効化が必要）。\nトラックパッド: 1本指でポインタ移動、タップでクリック、長押ししてドラッグ。\n右下のドックからキーボード、特殊キー、入力方式、設定、電源操作を行えます。外付けキーボード・マウス・スタイラスにも対応しています。</string>
     <string name="home_running_badge">実行中</string>
     <string name="home_disk_usage">%1$s / %2$s</string>
     <string name="home_cannot_start">起動できません: %1$s</string>
@@ -20,7 +19,6 @@
     <string name="missing_file">%1$s がありません</string>
     <string name="summary_format">%1$s · %2$d×%3$d%4$s · %5$s</string>
     <string name="touch_direct">直接ポインタ</string>
-    <string name="touch_native">ネイティブタッチ</string>
     <string name="touch_trackpad">トラックパッド</string>
 
     <!-- Settings screen -->
@@ -95,7 +93,6 @@
     <string name="settings_pointer_value">%d 倍</string>
     <string name="settings_pointer_value_native">%d 倍（macOS 本来の大きさ）</string>
     <string name="settings_pointer_note">次の起動から反映されます。1 倍にしたうえで、macOS の「システム設定」→「アクセシビリティ」→「ディスプレイ」→「ポインタのサイズ」で大きくすることもできます。</string>
-    <string name="settings_input_note">直接ポインタ: 触れた場所をクリック・ドラッグ・長押し右クリック・2本指スクロール（全環境対応）。ネイティブタッチ: カーソル座標を動かさず USB HID マルチタッチを直接送信（実験的：標準の macOS 27 では外部タッチ画面が制限されています）。トラックパッド: 画面全体をトラックパッドとして操作。実行中もメニューから切り替えられます。</string>
     <string name="settings_section_startup">起動</string>
     <string name="settings_verbose_boot">詳細な起動表示</string>
     <string name="settings_verbose_boot_note">macOS の起動中、Apple ロゴの代わりにログを表示します。</string>

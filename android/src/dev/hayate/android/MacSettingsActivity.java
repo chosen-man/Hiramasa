@@ -18,12 +18,6 @@ import java.io.File;
 
 /** One Mac's settings: flat hairline-divided sections with crisp controls and minimal copy. */
 public final class MacSettingsActivity extends Activity {
-    private static final int[] TOUCH_ORDER = {
-        Machines.TOUCH_DIRECT,
-        Machines.TOUCH_NATIVE,
-        Machines.TOUCH_TRACKPAD
-    };
-
     private Machines.Mac mac;
     private TextView gpuDriverValue;
     private LinearLayout gpuWarning;
@@ -159,17 +153,14 @@ public final class MacSettingsActivity extends Activity {
         // Touch & Pointer
         col.addView(Ui.heading(this, getString(R.string.settings_section_input)));
         LinearLayout input = Ui.card(this);
-        int touchIdx = mac.touch == Machines.TOUCH_NATIVE ? 1 : mac.touch == Machines.TOUCH_TRACKPAD ? 2 : 0;
         final LinearLayout[] trackpadRowRef = new LinearLayout[1];
-        final View[] reverseRowRef = new View[1];
         Runnable updateInputEnabled = () -> {
             if (trackpadRowRef[0] != null) setRowEnabled(trackpadRowRef[0], mac.touch == Machines.TOUCH_TRACKPAD);
-            if (reverseRowRef[0] != null) setRowEnabled(reverseRowRef[0], mac.touch != Machines.TOUCH_NATIVE);
         };
         Ui.choiceRow(input, getString(R.string.settings_touch_mode),
-            new String[] {getString(R.string.touch_direct), getString(R.string.touch_native), getString(R.string.touch_trackpad)},
-            touchIdx, idx -> {
-                mac.touch = TOUCH_ORDER[Math.max(0, Math.min(TOUCH_ORDER.length - 1, idx))];
+            new String[] {getString(R.string.touch_direct), getString(R.string.touch_trackpad)}, // by their numbers
+            mac.touch, idx -> {
+                mac.touch = idx;
                 save();
                 updateInputEnabled.run();
             });
@@ -179,7 +170,6 @@ public final class MacSettingsActivity extends Activity {
                 save();
             });
         Switch reverse = Ui.toggleRow(input, getString(R.string.settings_reverse_scroll), null, mac.reverseScroll);
-        reverseRowRef[0] = (View) reverse.getParent();
         reverse.setOnCheckedChangeListener((b, on) -> {
             mac.reverseScroll = on;
             save();

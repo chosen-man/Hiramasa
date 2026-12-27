@@ -75,12 +75,6 @@ final class Native {
     /** A finger came down: what glides stands still. True: something did glide. */
     static native boolean fingersStop();
 
-    /**
-     * Multi-touch digitizer frame (USB HID Usage Page 0x0D / Usage 0x04 Touch Screen, up to 10 contacts).
-     * {@code xs}/{@code ys} are 0..32767 across the display; {@code states} bit 0 = tip, bit 1 = in range, bit 2 = confidence.
-     */
-    static native void touchFrame(int[] ids, int[] xs, int[] ys, int[] states, int count);
-
     /** Forwards Android ComponentCallbacks2 memory trim level to the guest virtio-balloon controller. */
     static native void trimMemory(int level);
 

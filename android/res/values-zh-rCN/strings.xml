@@ -7,7 +7,6 @@
     <string name="home_section_macs">Mac</string>
     <string name="home_section_controls">操作说明</string>
     <string name="home_empty">暂无 Mac。</string>
-    <string name="home_controls_help">直接指针：点按即单击，直接拖动，长按右键，双指滚动，双指点按右键，三指点按呼出键盘。\n原生触控：以 USB HID 多点触控屏直接转发输入（实验性：原版 macOS 27 默认限制外接触控屏）。\n触控板：单指移动指针，点按单击，长按后拖动。\n通过右下角悬浮栏可打开键盘、特殊键、切换输入模式、设置与关机。同时直接支持外接键盘、鼠标和手写笔。</string>
     <string name="home_running_badge">运行中</string>
     <string name="home_disk_usage">%1$s / %2$s</string>
     <string name="home_cannot_start">无法启动：%1$s</string>
@@ -20,7 +19,6 @@
     <string name="missing_file">缺少 %1$s</string>
     <string name="summary_format">%1$s · %2$d×%3$d%4$s · %5$s</string>
     <string name="touch_direct">直接指针</string>
-    <string name="touch_native">原生触控</string>
     <string name="touch_trackpad">触控板</string>
 
     <!-- Settings screen -->
@@ -95,7 +93,6 @@
     <string name="settings_pointer_value">%d 倍</string>
     <string name="settings_pointer_value_native">%d 倍（macOS 原始大小）</string>
     <string name="settings_pointer_note">下次启动时生效。设为 1 倍后，也可以在 macOS 的“系统设置”→“辅助功能”→“显示”→“指针大小”中调大。</string>
-    <string name="settings_input_note">直接指针：点按即单击、拖动、长按右键、双指滚动（通用）。原生触控：不跳转指针直接发送 USB HID 多点触控（实验性：原版 macOS 27 默认限制外接触控屏）。触控板：像 MacBook 触控板一样使用整个屏幕。运行中也可随时通过菜单切换。</string>
     <string name="settings_section_startup">启动</string>
     <string name="settings_verbose_boot">详细启动日志</string>
     <string name="settings_verbose_boot_note">启动 macOS 时显示内核日志而非 Apple 标志。</string>
