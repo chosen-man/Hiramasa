@@ -26,7 +26,7 @@ The guest is an ordinary `VirtualMac2,1`, the same virtual Mac that Apple's own 
 
 One gap: you can't sign in to an Apple Account yet, so apps from the App Store can't be installed.
 
-macOS versions: the installer offers every Apple silicon restore image Apple has published, from macOS 12 Monterey to macOS 27. Tahoe 26.6.2, 27.2 and Ventura 13.0.1 are the tested ones. GPU acceleration is built for macOS 26 and later, and also works on macOS 13 (experimental). macOS 12, 14 and 15 have not been tried.
+macOS versions: the installer offers every Apple silicon restore image Apple has published, from macOS 12 Monterey to macOS 27. Ventura 13.0.1, Tahoe 26.6.2, 27.2 and 27.3.1 are the tested ones. GPU acceleration is built for macOS 26 and later, and also works on macOS 13 (experimental). macOS 12, 14 and 15 have not been tried.
 
 ## Which devices
 
@@ -80,6 +80,7 @@ Once the Mac is installed, the restore image (12–27 GB) is deleted unless you 
 
 - **Suspend instead of shutting down.** After every start macOS works through its background jobs; on the Galaxy Z Fold7 that keeps the Mac's cores busy for about four minutes. A suspended Mac skips this. It needs about 5 GB of free storage for a Mac with 4 GB of memory.
 - **Shut the Mac down before you update Hiramasa.** A suspended Mac can only go on in the version that suspended it. After an update it starts normally, and unsaved work is lost.
+- **Restart macOS once after setting it up** (Apple menu > Restart). Until then, programs left over from Setup Assistant keep one to two CPU cores busy, and everything feels slow.
 - **First runs are slow.** Hiramasa translates the Mac's code the first time it runs, so a new app or a page you haven't opened before takes a while. It gets faster after that. The first few minutes after macOS setup are slow for the same reason.
 - **Turn off Siri.** Siri and Apple Intelligence keep a CPU core or more busy in the background. Switch them off during setup or later in System Settings.
 - **Lighter settings for slower phones.** macOS has two that can help. **Reduce transparency** (System Settings > Accessibility > Display) leaves out the blur behind menus, the Dock and sidebars. `sudo mdutil -a -i off` in Terminal stops Spotlight from indexing your files; Spotlight then no longer finds them. `on` instead of `off` brings it back.

@@ -25,7 +25,7 @@ import java.util.Map;
  */
 final class Catalog {
     /** Builds Hiramasa is tested with. */
-    private static final String[] TESTED = {"25G83", "26B123"};
+    private static final String[] TESTED = {"25G83", "26B123", "26C91"};
     private static final String SOURCE = "https://api.ipsw.me/v4/device/VirtualMac2,1?type=ipsw";
 
     static final int TESTED_OK = 0, SUPPORTED = 1, UNTESTED = 2;
