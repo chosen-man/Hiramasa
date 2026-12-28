@@ -921,6 +921,23 @@ pub struct Objects {
     /// blurs' textures anew each run, and a new image each time churned some 40 MB a run (the VM
     /// grew until Android killed it). At most the heap's length of images is kept per heap.
     heap_images: HashMap<(u32, u32), std::collections::VecDeque<(u64, TextureDescriptor, u64, Texture)>>,
+    /// The plain buffers looked up (themselves, or under a texture) since an exec's recording began: what it may read.
+    pub touched: std::collections::HashSet<u32>,
+    pub retired: Retired,
+}
+
+/// What the guest let go of, kept until the execs in flight are done: with their stamps back early the guest may release
+/// a sampler or a heap's texture the GPU still reads through an argument buffer's id, whose place its drop would give away.
+#[derive(Default)]
+pub struct Retired {
+    objects: Vec<Object>,
+    images: Vec<Texture>,
+}
+
+impl Retired {
+    pub fn is_empty(&self) -> bool {
+        self.objects.is_empty() && self.images.is_empty()
+    }
 }
 
 fn u16_at(b: &[u8], at: usize) -> u16 {
@@ -1064,6 +1081,9 @@ fn buffer_over(device: &Device, m: &std::sync::Arc<Mapping>) -> Result<Buffer, S
         device.new_buffer_with_bytes_no_copy(memory, m.len as u64, ResourceOptions::shared(), Some(Box::new(move |_: NonNull<u8>, _| drop(keep))))
     } };
     if let Ok(b) = direct {
+        if !is_copy(&b, m) {
+            DIRECT.store(true, std::sync::atomic::Ordering::Relaxed);
+        }
         return Ok(b);
     }
     let b = device.new_buffer(m.len as u64, ResourceOptions::shared()).map_err(|e| format!("buffer for guest pages ({} KB): {e}", m.len >> 10))?;
@@ -1071,6 +1091,9 @@ fn buffer_over(device: &Device, m: &std::sync::Arc<Mapping>) -> Result<Buffer, S
     copy_in(&b, m);
     Ok(b)
 }
+
+/// Whether the GPU reads or writes any of the guest's pages themselves.
+pub static DIRECT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 /// Whether a buffer is a copy of guest pages rather than the pages themselves.
 fn is_copy(b: &Buffer, m: &Mapping) -> bool {
@@ -1311,7 +1334,7 @@ impl Objects {
     }
 
     pub fn new(lite: Lite, device: Device) -> Objects {
-        Objects { pixel_nearest: HashMap::new(), lite, device, tasks: HashMap::new(), surfaces: HashMap::new(), complaints: BTreeSet::new(), stats: Stats::default(), scratch_pages: Vec::new(), graveyard: HashMap::new(), libraries: HashMap::new(), heap_images: HashMap::new() }
+        Objects { pixel_nearest: HashMap::new(), lite, device, tasks: HashMap::new(), surfaces: HashMap::new(), complaints: BTreeSet::new(), stats: Stats::default(), scratch_pages: Vec::new(), graveyard: HashMap::new(), libraries: HashMap::new(), heap_images: HashMap::new(), touched: Default::default(), retired: Default::default() }
     }
 
     pub fn device(&self) -> &Device {
@@ -1346,6 +1369,7 @@ impl Objects {
         if fresh {
             if let Some(old) = self.tasks.get_mut(&task).and_then(|t| t.remove(&r#ref)) {
                 self.bury(task, r#ref, &old);
+                self.retired.objects.push(old);
             }
             let mut o = Object::new(entry);
             if let Err(why) = self.make(task, &mut o) {
@@ -1368,7 +1392,20 @@ impl Objects {
     }
 
     pub fn made(&mut self, task: u32, r#ref: u32) -> Made {
-        self.get(task, r#ref).map_or(Made::Nothing, |o| o.made.clone())
+        let Some(o) = self.get(task, r#ref) else { return Made::Nothing };
+        let (made, parent) = (o.made.clone(), o.parent.is_some());
+        match &made {
+            Made::Buffer(_) => {
+                self.touched.insert(r#ref);
+            }
+            Made::Texture(_) if parent => {
+                if let Some(b) = self.backing(task, r#ref).buffer {
+                    self.touched.insert(b);
+                }
+            }
+            _ => {}
+        }
+        made
     }
     pub fn buffer(&mut self, task: u32, r#ref: u32) -> Option<Buffer> {
         match self.made(task, r#ref) {
@@ -1435,9 +1472,11 @@ impl Objects {
         match gone {
             Some(o) => {
                 if matches!(o.made, Made::Heap(_) | Made::LazyHeap(_)) {
-                    self.heap_images.remove(&(task, r#ref));
+                    let images = self.heap_images.remove(&(task, r#ref));
+                    self.retired.images.extend(images.into_iter().flatten().map(|e| e.3));
                 }
-                self.bury(task, r#ref, &o)
+                self.bury(task, r#ref, &o);
+                self.retired.objects.push(o);
             }
             None => {
                 // Never looked up: a function still is what its entry says (the slot is not reused yet).
@@ -1610,9 +1649,13 @@ impl Objects {
     }
 
     pub fn release_task(&mut self, task: u32) {
-        self.tasks.remove(&task);
+        self.retired.objects.extend(self.tasks.remove(&task).into_iter().flat_map(|t| t.into_values()));
         self.graveyard.retain(|&(t, _), _| t != task);
-        self.heap_images.retain(|&(t, _), _| t != task);
+        let heaps: Vec<(u32, u32)> = self.heap_images.keys().filter(|k| k.0 == task).copied().collect();
+        for k in heaps {
+            let images = self.heap_images.remove(&k);
+            self.retired.images.extend(images.into_iter().flatten().map(|e| e.3));
+        }
         self.pixel_nearest.retain(|&(t, _), _| t != task);
     }
     /// Whether surface `m` still lies in the pages it was mapped from, as its descriptor now has them.
@@ -1786,10 +1829,12 @@ impl Objects {
                             self.stats.texture_bytes += estimate(&image);
                             let size = self.device.heap_texture_size_and_align(&t).map_or(t.width * t.height * 8, |s| s.size);
                             let images = self.heap_images.entry((task, buffer)).or_default();
-                            images.retain(|(at, _, _, _)| *at != offset);
+                            while let Some(i) = images.iter().position(|e| e.0 == offset) {
+                                self.retired.images.extend(images.remove(i).map(|e| e.3));
+                            }
                             images.push_back((offset, t, size, image.clone()));
                             while images.len() > 1 && images.iter().map(|e| e.2).sum::<u64>() > length.max(size) {
-                                images.pop_front();
+                                self.retired.images.extend(images.pop_front().map(|e| e.3));
                             }
                             image
                         }

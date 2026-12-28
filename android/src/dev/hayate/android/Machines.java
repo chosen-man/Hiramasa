@@ -53,8 +53,8 @@ final class Machines {
         /** The Mac's memory in a file on the phone's storage ({@link #ramFileEnv}): slower, but
          *  Android does not count it as Hiramasa's memory. On unless chosen on phones with less than 8 GB. */
         boolean storageMemory;
-        /** macOS's programs run on the phone's CPU itself where it can (the engine's core/direct.c); else all is translated. */
-        boolean direct;
+        /** {@link #ENGINE_FAST}, {@link #ENGINE_STANDARD} or {@link #ENGINE_COMPATIBLE}. */
+        int engine;
 
         Mac(File dir) {
             this.dir = dir;
@@ -361,6 +361,25 @@ final class Machines {
         return screenSize(c, screen, true);
     }
 
+    /** How the engine runs macOS (hayate_jni.c, HV_ENGINE). Fast: programs run on the phone's CPU itself where it can
+     *  (core/direct.c). Standard: all is translated. Compatible: without what was added for speed since 0.1.5.3, too. */
+    static final int ENGINE_FAST = 0, ENGINE_STANDARD = 1, ENGINE_COMPATIBLE = 2;
+
+    static String engineEnv(int engine) {
+        return "HV_DIRECT=" + (engine == ENGINE_FAST ? 2 : 0)
+            + ";HV_ENGINE=" + (engine == ENGINE_COMPATIBLE ? "compatible" : engine == ENGINE_STANDARD ? "standard" : "fast");
+    }
+
+    /** Whether this phone's CPU has what macOS's programs need to run on it (pointer authentication, ARMv8.3). */
+    static boolean runsDirectly() {
+        try {
+            for (String l : Files.readAllLines(new File("/proc/cpuinfo").toPath()))
+                if (l.startsWith("Features")) return (l + " ").contains(" paca ");
+        } catch (Exception ignored) {
+        }
+        return true; // not known: say nothing
+    }
+
     static Mac load(Context c, File dir) {
         SharedPreferences p = prefs(c);
         String k = dir.getAbsolutePath() + "/";
@@ -369,7 +388,8 @@ final class Machines {
         m.ramMb = Math.max(MIN_RAM_MB, Math.min(p.getInt(k + "ram", defaultRamMb(c)), maxRamMb(c)));
         // "storageMemory", up to 0.2.0, was saved as on for every Mac of an 8 GB phone, chosen or not
         m.storageMemory = p.getBoolean(k + "memoryOnStorage", p.getBoolean(k + "storageMemory", storageMemoryByDefault(c)) && nominalRamGb(c) != 8);
-        m.direct = p.getBoolean(k + "direct", true);
+        // "direct", in builds before 0.3.0 was out: the first two of the engines as a switch
+        m.engine = Math.max(ENGINE_FAST, Math.min(p.getInt(k + "engine", p.getBoolean(k + "direct", true) ? ENGINE_FAST : ENGINE_STANDARD), ENGINE_COMPATIBLE));
         m.cpus = Math.max(1, Math.min(p.getInt(k + "cpus", defaultCpus()), maxCpus()));
         // "reverseScroll", up to 0.2.0, was what made the content follow the fingers: now it does so by itself
         m.reverseScroll = p.getBoolean(k + "scrollAgainst", false);
@@ -389,7 +409,7 @@ final class Machines {
             .putString(k + "name", m.name)
             .putInt(k + "ram", m.ramMb)
             .putBoolean(k + "memoryOnStorage", m.storageMemory)
-            .putBoolean(k + "direct", m.direct)
+            .putInt(k + "engine", m.engine)
             .putInt(k + "cpus", m.cpus)
             .putBoolean(k + "scrollAgainst", m.reverseScroll)
             .putBoolean(k + "verboseBoot", m.verboseBoot)

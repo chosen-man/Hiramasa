@@ -65,8 +65,9 @@ enum Job {
 
 struct Worker {
     /// Every command not yet given back, in order: an exec the GPU may still be running (with what
-    /// it leaves to do), or a command done already. Stamps go back in this order.
-    pending: std::collections::VecDeque<(Work, u32, u32)>,
+    /// it leaves to do), or a command done already, with its channel, its stamp, and whether that went
+    /// back already (`Worker::early`). Stamps go back in this order.
+    pending: std::collections::VecDeque<(Work, u32, u32, bool)>,
     /// The waiter thread: each command buffer pending, in order, to wait for and say `GpuDone`.
     waiter: Sender<metal2vulkan_runtime::CommandBuffer>,
     lite: Lite,
@@ -112,8 +113,27 @@ fn present_wait() -> bool {
     *V.get_or_init(|| env_on!("HV_PVG_PRESENT_WAIT"))
 }
 
+/// HV_PVG_EARLY, also a knob of the running Mac: whether stamps go back early (`Worker::early`).
+static EARLY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+
+/// `hv_pvg_metal_early`: that knob.
+#[unsafe(no_mangle)]
+pub extern "C" fn hv_pvg_metal_early(on: i32) {
+    EARLY.store(on != 0, Ordering::Relaxed);
+}
+
 fn log(msg: &str) {
     eprintln!("hengevm: pvg-vk: {msg}");
+}
+
+/// HV_PVG_TIMELINE=FILE (debugging): when each command came, was recorded, and was given back, in microseconds.
+pub(crate) fn timeline(what: std::fmt::Arguments) {
+    static OUT: std::sync::OnceLock<Option<std::sync::Mutex<std::io::BufWriter<std::fs::File>>>> = std::sync::OnceLock::new();
+    let out = OUT.get_or_init(|| Some(std::sync::Mutex::new(std::io::BufWriter::new(std::fs::File::create(std::env::var_os("HV_PVG_TIMELINE")?).ok()?))));
+    if let Some(out) = out {
+        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_micros() as u64);
+        let _ = std::io::Write::write_fmt(&mut *out.lock().unwrap(), format_args!("{now} {what}\n"));
+    }
 }
 
 impl Worker {
@@ -149,7 +169,7 @@ impl Worker {
 
     /// Gives back, in order, the commands whose GPU work is done, and waits for the oldest `wait` more.
     fn give_back(&mut self, mut wait: usize) {
-        while let Some((w, _, _)) = self.pending.front() {
+        while let Some((w, ..)) = self.pending.front() {
             let ready = w.done();
             if !ready {
                 if wait == 0 {
@@ -157,7 +177,8 @@ impl Worker {
                 }
                 wait -= 1;
             }
-            let (w, ch, stamp) = self.pending.pop_front().unwrap();
+            let (w, ch, stamp, given) = self.pending.pop_front().unwrap();
+            timeline(format_args!("back {ch} {stamp} {}", match &w { Work::Done => "-".into(), Work::Exec(f) => format!("exec {}", f.exec), Work::Present(p, _) => format!("present {}", p.mapping & 0xffff) }));
             match w {
                 Work::Done => {}
                 Work::Exec(f) => self.replay.complete(f),
@@ -170,7 +191,32 @@ impl Worker {
                     self.lite.command(&cmd);
                 }
             }
-            self.lite.complete(ch, stamp);
+            if !given {
+                self.lite.complete(ch, stamp);
+            }
+        }
+        self.early();
+    }
+
+    /// Stamps that need not wait for the GPU. macOS's window server draws a frame in five or so parts and waits for each to
+    /// be done before it sends the next, while the GPU could have the next one already: on the Fold7 21 of a frame's 33 ms
+    /// were those round trips, for 7 ms of drawing (2026-12-28, a window being moved). An exec that leaves nothing for the
+    /// guest's CPU to see (`InFlight::unseen`) is done, for the guest, once the GPU has it: what comes after it runs after
+    /// it, on the same queue; its inputs are copies, and `prepare_exec` waits before it writes one that is still read.
+    /// In order, as ever: a command whose end the guest can see holds back the stamps after it.
+    fn early(&mut self) {
+        if !EARLY.load(Ordering::Relaxed) {
+            return;
+        }
+        for (w, ch, stamp, given) in self.pending.iter_mut().filter(|p| !p.3) {
+            match w {
+                Work::Done => {}
+                Work::Exec(f) if f.unseen => {}
+                _ => break,
+            }
+            timeline(format_args!("early {ch} {stamp}"));
+            self.lite.complete(*ch, *stamp);
+            *given = true;
         }
     }
 
@@ -312,8 +358,10 @@ impl Worker {
     /// Waits for every in-flight exec (up to the newest) that reads or writes plain buffer `(task, b)`.
     /// Returns `true` if any in-flight work was waited for.
     fn wait_buffer(&mut self, task: u32, b: u32) -> bool {
-        if let Some(pos) = self.pending.iter().rposition(|(w, _, _)| matches!(w, Work::Exec(f) if f.uses_buffer(task, b))) {
+        if let Some(pos) = self.pending.iter().rposition(|(w, ..)| matches!(w, Work::Exec(f) if f.uses_buffer(task, b))) {
+            timeline(format_args!("wait buffer {task}:{b} behind {}", self.pending.len() - pos));
             self.give_back(pos + 1);
+            timeline(format_args!("waited"));
             true
         } else {
             false
@@ -323,12 +371,14 @@ impl Worker {
     /// Waits for every in-flight exec or present (up to the newest) that reads or writes surface `m`.
     /// Returns `true` if any in-flight work was waited for.
     fn wait_surface(&mut self, m: u64) -> bool {
-        if let Some(pos) = self.pending.iter().rposition(|(w, _, _)| match w {
+        if let Some(pos) = self.pending.iter().rposition(|(w, ..)| match w {
             Work::Exec(f) => f.uses_surface(m),
             Work::Present(p, _) => p.mapping == m,
             Work::Done => false,
         }) {
+            timeline(format_args!("wait surface {} behind {}", m & 0xffff, self.pending.len() - pos));
             self.give_back(pos + 1);
+            timeline(format_args!("waited"));
             true
         } else {
             false
@@ -361,6 +411,7 @@ impl Worker {
                         info & 0xff
                     };
                     if ty == 4 {
+                        timeline(format_args!("wait info behind {}", self.pending.len()));
                         self.drain();
                         break;
                     }
@@ -410,6 +461,11 @@ impl Worker {
                     }
                 }
             }
+            // An object with a copy of its own that is about to be filled again (`exec_of`): not while an exec pages it in.
+            if self.replay.objects.known(task, r).is_some_and(|o| o.guest_backed && (guest_wrote || !o.host_valid && !o.guest_stale)) {
+                timeline(format_args!("filled {r}"));
+                self.wait_buffer(task, r);
+            }
             replay::prof::add(replay::prof::PHASE + 7, t_in);
         }
         (synced_surfaces, synced_buffers)
@@ -435,15 +491,18 @@ impl Worker {
             (op, args)
         };
         let mut flight: Option<replay::PresentFlight> = None;
+        timeline(format_args!("take {ch} {stamp} op {op:x}"));
         match op {
             0x43 | 0x45 if args.len() >= 3 => {
                 let checks = self.replay.copy_checks.len();
                 let (synced_surfaces, synced_buffers) = self.prepare_exec(args);
+                self.replay.flying = self.pending.iter().filter_map(|(w, ..)| if let Work::Exec(f) = w { (!f.done()).then(|| f.flying()) } else { None }).collect();
                 let f = self.replay.exec(args, synced_surfaces, synced_buffers);
                 if let Some(f) = f.as_ref() {
+                    timeline(format_args!("made {ch} {stamp} exec {} draws {} passes {} {}", f.exec, f.draws, f.passes, f.target.replace(char::is_whitespace, "_")));
                     let _ = self.waiter.send(f.command_buffer());
                 }
-                self.pending.push_back((f.map_or(Work::Done, Work::Exec), ch, stamp));
+                self.pending.push_back((f.map_or(Work::Done, Work::Exec), ch, stamp, false));
                 if serial() {
                     self.drain();
                 }
@@ -452,18 +511,18 @@ impl Worker {
                     let list = self.replay.copy_checks[checks..].to_vec();
                     self.check_list(list, "-now");
                 }
-                // At most 8 in flight: the oldest is waited for past that.
-                let over = self.pending.len().saturating_sub(8);
+                // At most 8 in flight (24 where stamps go back early: a frame is about 17): the oldest is waited for past that.
+                let over = self.pending.len().saturating_sub(if EARLY.load(Ordering::Relaxed) { 24 } else { 8 });
                 self.give_back(over);
                 // Nor more than 512 MB of new textures: macOS makes full-screen ones for every blurred
                 // layer of every frame, and each keeps its memory until the execs that used it are done.
                 // With a slow GPU that alone came to 1.5 GB, and Android ends an app for that.
                 let made = self.replay.objects.stats.texture_bytes;
                 static MOST: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
-                if let Some(f) = self.pending.iter().find_map(|(w, _, _)| if let Work::Exec(f) = w { Some(f) } else { None }) {
+                if let Some(f) = self.pending.iter().find_map(|(w, ..)| if let Work::Exec(f) = w { Some(f) } else { None }) {
                     MOST.fetch_max(made - f.made, Ordering::Relaxed);
                 }
-                while self.pending.iter().any(|(w, _, _)| matches!(w, Work::Exec(f) if made - f.made > 512 << 20)) {
+                while self.pending.iter().any(|(w, ..)| matches!(w, Work::Exec(f) if made - f.made > 512 << 20)) {
                     self.give_back(1);
                 }
                 let c = &self.replay.counts;
@@ -567,7 +626,7 @@ impl Worker {
                     if gpu_fmt && present_wait() {
                         self.drain();
                     } else if gpu_fmt {
-                        let presents: Vec<usize> = self.pending.iter().enumerate().filter(|(_, (w, _, _))| matches!(w, Work::Present(_, _))).map(|(i, _)| i).collect();
+                        let presents: Vec<usize> = self.pending.iter().enumerate().filter(|(_, (w, ..))| matches!(w, Work::Present(_, _))).map(|(i, _)| i).collect();
                         if presents.len() >= 2 {
                             self.give_back(presents[presents.len() - 2] + 1);
                         }
@@ -599,12 +658,19 @@ impl Worker {
         }
         if let Some(p) = flight {
             let _ = self.waiter.send(p.command_buffer());
-            self.pending.push_back((Work::Present(p, cmd.to_vec()), ch, stamp));
+            self.pending.push_back((Work::Present(p, cmd.to_vec()), ch, stamp, false));
         } else if !matches!(op, 0x43 | 0x45) || args.len() < 3 {
             if self.pending.is_empty() {
                 self.lite.complete(ch, stamp);
             } else {
-                self.pending.push_back((Work::Done, ch, stamp));
+                self.pending.push_back((Work::Done, ch, stamp, false));
+            }
+        }
+        // What the guest let go of lives until the youngest exec in flight is done.
+        if !self.replay.objects.retired.is_empty() {
+            let gone = std::mem::take(&mut self.replay.objects.retired);
+            if let Some(f) = self.pending.iter_mut().rev().find_map(|(w, ..)| if let Work::Exec(f) = w { Some(f) } else { None }) {
+                f.retired.push(gone);
             }
         }
         self.give_back(0);
@@ -728,6 +794,9 @@ fn exec_from_old(a: &[u32]) -> Vec<u32> {
 /// completes every command itself and nothing is drawn).
 #[unsafe(no_mangle)]
 pub extern "C" fn hv_pvg_metal_create(lite: *mut HvPvgLite) -> *mut Replayer {
+    if let Some(v) = std::env::var("HV_PVG_EARLY").ok().and_then(|v| v.parse().ok()) {
+        hv_pvg_metal_early(v);
+    }
     let mut options = DeviceOptions::default();
     let cache = std::env::var("HV_PVG_VK_CACHE").unwrap_or_else(|_| "/data/local/tmp/henge/vkcache".into());
     options.shader_cache = ShaderCacheOptions::in_directory(cache);
@@ -891,6 +960,7 @@ pub unsafe extern "C" fn hv_pvg_metal_submit(m: *mut Replayer, _lite: *mut HvPvg
     let words = unsafe { std::slice::from_raw_parts(cmd, len as usize / 4) }.to_vec();
     unsafe { libc::free(cmd.cast()) };
     if let Some(r) = unsafe { m.as_ref() } {
+        timeline(format_args!("came {ch} {} op {:x}", words.get(2).unwrap_or(&0), words.first().unwrap_or(&0) & 0xffff));
         let _ = r.work.send(Job::Command { channel: ch, words });
     }
 }

@@ -81,17 +81,32 @@ public final class MacSettingsActivity extends Activity {
                 save();
                 cpuWarning.setVisibility(Machines.heavyCpus(v) ? View.VISIBLE : View.GONE);
             }).addView(cpuWarning);
-        Switch direct = Ui.toggleRow(hw, getString(R.string.settings_direct), getString(R.string.settings_direct_note), mac.direct);
-        direct.setOnCheckedChangeListener((b, on) -> {
-            mac.direct = on;
-            save();
-        });
         Switch onStorage = Ui.toggleRow(hw, getString(R.string.settings_storage_memory), getString(R.string.settings_storage_memory_note), mac.storageMemory);
         onStorage.setOnCheckedChangeListener((b, on) -> {
             mac.storageMemory = on;
             save();
         });
         col.addView(hw);
+
+        // Engine
+        col.addView(Ui.heading(this, getString(R.string.settings_section_engine)));
+        LinearLayout eng = Ui.card(this);
+        int[] notes = {R.string.settings_engine_fast_note, R.string.settings_engine_standard_note, R.string.settings_engine_compatible_note};
+        TextView engineNote = Ui.text(this, "", 13, Ui.DIM);
+        engineNote.setPadding(0, 0, 0, Ui.dp(this, 14));
+        boolean runs = Machines.runsDirectly();
+        Runnable showEngine = () -> engineNote.setText(getString(mac.engine == Machines.ENGINE_FAST && !runs
+            ? R.string.settings_engine_fast_unavailable : notes[mac.engine]) + " " + getString(R.string.settings_engine_next_start));
+        Ui.choiceRow(eng, getString(R.string.settings_engine),
+            new String[] {getString(R.string.settings_engine_fast), getString(R.string.settings_engine_standard), getString(R.string.settings_engine_compatible)}, // by their numbers
+            mac.engine, idx -> {
+                mac.engine = idx;
+                save();
+                showEngine.run();
+            });
+        eng.addView(engineNote);
+        showEngine.run();
+        col.addView(eng);
 
         // Display
         col.addView(Ui.heading(this, getString(R.string.settings_section_display)));

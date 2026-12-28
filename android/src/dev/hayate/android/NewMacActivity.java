@@ -97,6 +97,7 @@ public final class NewMacActivity extends Activity {
     private ProgressBar[] stageBar;
     private LinearLayout[] stageRow;
     private TextView headline;
+    private String cpuLacks = "";
     private LinearLayout doneBox;
     private TextView cancelBtn;
 
@@ -116,8 +117,11 @@ public final class NewMacActivity extends Activity {
         series = Catalog.load(this);
         ramMb = Machines.defaultRamMb(this);
         nameValue = uniqueName();
+        boolean debug = (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+        if (debug && getIntent().getStringExtra("env") != null) Native.setEnv(getIntent().getStringExtra("env"));
+        cpuLacks = Native.cpuLacks();
         chooser();
-        if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) debugInstall(getIntent());
+        if (debug) debugInstall(getIntent());
         Context app = getApplicationContext();
         new Thread(() -> {
             if (Catalog.refresh(app)) {
@@ -178,7 +182,9 @@ public final class NewMacActivity extends Activity {
         }
         currentPage = new Ui.Page(this, getString(R.string.new_title), null, true);
         LinearLayout col = currentPage.column;
-        if (vkTooOld) {
+        if (!cpuLacks.isEmpty()) {
+            col.addView(GpuDrivers.warningCard(this, getString(R.string.cpu_old_title), getString(R.string.cpu_old_body, cpuLacks)));
+        } else if (vkTooOld) {
             // Say it before the hour-long install: macOS installs and runs, but shows nothing.
             col.addView(GpuDrivers.warningCard(this, GpuDrivers.tooOldMessage(this) + "\n\n" + getString(R.string.vk_old_new_note)));
         }
@@ -306,6 +312,10 @@ public final class NewMacActivity extends Activity {
     private void start(String name, int ram, int diskGb, boolean keep) {
         if (Native.state() != Native.NOT_STARTED || job != null) {
             alert(getString(R.string.new_busy_title), getString(R.string.new_busy));
+            return;
+        }
+        if (!cpuLacks.isEmpty()) {
+            alert(getString(R.string.cpu_old_title), getString(R.string.cpu_old_body, cpuLacks));
             return;
         }
         Catalog.Release r = chosen;

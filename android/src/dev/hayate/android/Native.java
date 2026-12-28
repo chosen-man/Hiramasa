@@ -21,9 +21,12 @@ final class Native {
     /**
      * Boots the Mac in {@code dir} with a display of {@code width} x {@code height} pixels;
      * {@code widthMm}/{@code heightMm}: the panel's size for HiDPI, 0 for standard density.
-     * 0 started, -1 already running, -2 files missing.
+     * 0 started, -1 already running, -2 files missing, -3 the CPU is too old ({@link #cpuLacks}).
      */
     static native int start(String dir, int ramMb, String bootArgs, String gpuLib, int width, int height, int widthMm, int heightMm);
+
+    /** The instructions this CPU lacks and macOS can't do without ("FP16, dot product"), "" when it can run macOS. */
+    static native String cpuLacks();
 
     /** A report of what this phone offers the engine (CPU per core, emulated instructions checked against real
      *  hardware, memory, mappings, the JIT), as text. Starts nothing. {@code dir}: where to try a file mapping. */

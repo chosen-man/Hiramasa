@@ -63,7 +63,7 @@ public final class HomeActivity extends Activity {
         if (what == null) return;
         Ui.debugScroll = in.getIntExtra("scroll", 0);
         List<Machines.Mac> macs = Machines.all(this);
-        if (what.equals("new")) startActivity(new Intent(this, NewMacActivity.class));
+        if (what.equals("new")) startActivity(new Intent(this, NewMacActivity.class).putExtra("env", in.getStringExtra("env")));
         else if (what.equals("gpu") && !macs.isEmpty())
             startActivity(new Intent(this, GpuDriversActivity.class).putExtra("dir", macs.get(0).dir.getAbsolutePath()));
         else if (what.equals("app_settings")) startActivity(new Intent(this, SettingsActivity.class));

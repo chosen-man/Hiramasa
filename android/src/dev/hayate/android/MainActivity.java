@@ -490,7 +490,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         MacService.start(this, mac.name);
         Native.setEnv("HAYATE_CPUS=" + macCpus);
         Native.setEnv("HV_CURSOR_SCALE=" + mac.cursorScale);
-        Native.setEnv("HV_DIRECT=" + (mac.direct ? 2 : 0));
+        Native.setEnv(Machines.engineEnv(mac.engine));
         Native.setEnv(Machines.ramFileEnv(this, mac.storageMemory, ram));
         // Apply selected custom Vulkan driver (e.g. Mesa Turnip via libadrenotools), if configured.
         String drvEnv = GpuDrivers.envForDriver(this, mac.gpuDriverId);
@@ -500,6 +500,10 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         int rc = Native.start(mac.dir.getAbsolutePath(), ram, args != null ? args : mac.bootArgs(), gpuLib, screen[0], screen[1], screen[2], screen[3]);
         if (rc == -2) {
             stopped(getString(R.string.boot_missing_files, mac.dir.getAbsolutePath()));
+            return;
+        }
+        if (rc == -3) {
+            stopped(getString(R.string.cpu_old_title) + "\n\n" + getString(R.string.cpu_old_body, Native.cpuLacks()));
             return;
         }
         showState();
@@ -598,7 +602,8 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
                 stopped(getString(R.string.boot_shut_down, mac.name));
                 return;
             case Native.STOPPED:
-                stopped(getString(R.string.boot_engine_stopped, Native.console(8)));
+                stopped(getString(R.string.boot_engine_stopped, Native.console(8))
+                    + (mac.engine != Machines.ENGINE_COMPATIBLE ? "\n\n" + getString(R.string.boot_try_compatible) : ""));
                 return;
             default:
                 break;

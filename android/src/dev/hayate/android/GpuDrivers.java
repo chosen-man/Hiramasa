@@ -222,9 +222,13 @@ final class GpuDrivers {
 
     /** A card with the warning: a title in the warning color, then the text. */
     static android.widget.LinearLayout warningCard(Context c, String body) {
+        return warningCard(c, c.getString(R.string.vk_old_title), body);
+    }
+
+    static android.widget.LinearLayout warningCard(Context c, String title, String body) {
         android.widget.LinearLayout card = Ui.card(c);
         card.setPadding(Ui.dp(c, 16), Ui.dp(c, 16), Ui.dp(c, 16), Ui.dp(c, 16));
-        android.widget.TextView t = Ui.text(c, c.getString(R.string.vk_old_title), 16, Ui.WARN);
+        android.widget.TextView t = Ui.text(c, title, 16, Ui.WARN);
         t.setTypeface(Ui.medium());
         card.addView(t);
         android.widget.TextView b = Ui.text(c, body, 14, Ui.DIM);

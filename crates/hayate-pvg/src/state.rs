@@ -150,7 +150,7 @@ impl Worker {
     /// surfaces' pictures in their guest pages.
     pub(crate) fn quiesce(&mut self) {
         self.drain();
-        debug_assert!(!self.pending.iter().any(|(w, _, _)| !matches!(w, Work::Done)));
+        debug_assert!(!self.pending.iter().any(|(w, ..)| !matches!(w, Work::Done)));
         let ids: Vec<u64> = self.replay.objects.surfaces.iter().filter(|(_, s)| s.scanout).map(|(&m, _)| m).collect();
         let mut kept = 0;
         for m in ids {

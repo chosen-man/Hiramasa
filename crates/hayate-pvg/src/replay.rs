@@ -199,6 +199,8 @@ pub struct Replay {
     /// Plain buffers already synced in the current exec (by ref), so any buffer bound outside `res`
     /// is synced once on first bind too.
     synced_buffers: Vec<u32>,
+    /// The execs in flight as the next one is recorded: task, the plain buffers each reads, its command buffer.
+    pub(crate) flying: Vec<(u32, std::sync::Arc<std::collections::HashSet<u32>>, CommandBuffer)>,
     /// The current exec's `InFlight::out_ranges` so far.
     blit_ranges: Vec<(u32, u64, u64)>,
     /// The current exec's `InFlight::out_kernel` so far.
@@ -292,11 +294,11 @@ struct KernelOut {
 pub struct InFlight {
     cb: CommandBuffer,
     /// Which exec, and its draws and passes (the stats line's heaviest on the GPU).
-    exec: u64,
-    draws: u64,
-    passes: u64,
+    pub(crate) exec: u64,
+    pub(crate) draws: u64,
+    pub(crate) passes: u64,
     /// Its first pass's first color attachment: format, width, height.
-    target: String,
+    pub(crate) target: String,
     task: u32,
     /// Objects written (plain buffers) or paged down (guest-backed) by the exec.
     out_objects: Vec<u32>,
@@ -308,8 +310,12 @@ pub struct InFlight {
     /// Plain buffers its kernels and passes write.
     out_kernel: Vec<KernelOut>,
     used_surfaces: Vec<u64>,
-    used_buffers: Vec<u32>,
+    used_buffers: std::sync::Arc<std::collections::HashSet<u32>>,
+    /// What the guest let go of while this was the youngest exec in flight: goes with it.
+    pub(crate) retired: Vec<crate::objects::Retired>,
     dumped: bool,
+    /// Nothing the guest's CPU can see comes of it, and nothing it does can change what the GPU reads.
+    pub(crate) unseen: bool,
     /// `Stats::texture_bytes` when it was committed.
     pub made: u64,
 }
@@ -320,7 +326,12 @@ impl InFlight {
         matches!(self.cb.status(), metal2vulkan_runtime::CommandBufferStatus::Completed | metal2vulkan_runtime::CommandBufferStatus::Error)
     }
 
-    /// Whether this in-flight exec reads or writes plain buffer `(task, b)`.
+    /// Its entry in `Replay::flying`.
+    pub(crate) fn flying(&self) -> (u32, std::sync::Arc<std::collections::HashSet<u32>>, CommandBuffer) {
+        (self.task, self.used_buffers.clone(), self.cb.clone())
+    }
+
+    /// Whether this in-flight exec reads or writes plain buffer `(task, b)`, or pages that object in.
     pub fn uses_buffer(&self, task: u32, b: u32) -> bool {
         self.task == task && (self.used_buffers.contains(&b) || self.out_objects.contains(&b) || self.out_buffers.contains(&b))
     }
@@ -371,7 +382,7 @@ impl Replay {
 
     pub fn new(objects: Objects) -> Result<Replay, String> {
         let queue = objects.device().new_command_queue().map_err(|e| format!("queue: {e}"))?;
-        Ok(Replay { last_write: Default::default(), objects, queue, counts: Counts::default(), pipeline_set: false, pass_draws: 0, scan_trace: false, scan_target: None, scan_src: None, copy_pass: false, blit_pass: None, copy_checks: Vec::new(), last_pipeline: 0, pre: PrePass::default(), dump: None, frag_bufs: Default::default(), vert_bufs: Default::default(), label: String::new(), skip_label: String::new(), to_rgba8: None, synced_buffers: Vec::new(), blit_ranges: Vec::new(), kernel_outs: Vec::new(), kernel_bufs: Vec::new(), kernel_writes: Vec::new().into(), kernel_textures: Vec::new(), kernel_texture_writes: Vec::new().into(), unflagged: false, wrote: Vec::new(), cur_res: Vec::new(), gpu: (0, (0, 0, 0, 0)), at_start: (0, 0), first_target: String::new(), longest_target: String::new() })
+        Ok(Replay { last_write: Default::default(), objects, queue, counts: Counts::default(), pipeline_set: false, pass_draws: 0, scan_trace: false, scan_target: None, scan_src: None, copy_pass: false, blit_pass: None, copy_checks: Vec::new(), last_pipeline: 0, pre: PrePass::default(), dump: None, frag_bufs: Default::default(), vert_bufs: Default::default(), label: String::new(), skip_label: String::new(), to_rgba8: None, synced_buffers: Vec::new(), flying: Vec::new(), blit_ranges: Vec::new(), kernel_outs: Vec::new(), kernel_bufs: Vec::new(), kernel_writes: Vec::new().into(), kernel_textures: Vec::new(), kernel_texture_writes: Vec::new().into(), unflagged: false, wrote: Vec::new(), cur_res: Vec::new(), gpu: (0, (0, 0, 0, 0)), at_start: (0, 0), first_target: String::new(), longest_target: String::new() })
     }
 
     fn note<T>(&mut self, what: &str, r: Result<T, metal2vulkan_runtime::Error>) {
@@ -515,11 +526,26 @@ impl Replay {
         let b = self.objects.buffer(task, r#ref)?;
         if !self.synced_buffers.contains(&r#ref) {
             self.synced_buffers.push(r#ref);
-            if let Some(o) = self.objects.known(task, r#ref) {
-                o.copy_in();
+            if let Some(h) = self.objects.known(task, r#ref).and_then(|o| o.needs_copy_in()) {
+                self.settle(task, r#ref);
+                if let Some(o) = self.objects.known(task, r#ref) {
+                    o.finish_copy_in(h);
+                }
             }
         }
         Some(b)
+    }
+
+    /// Waits for the execs in flight that read plain buffer `(task, b)`, before its copy is written here on the CPU
+    /// (what the exec's own list of resources names, the worker's `prepare_exec` has waited for).
+    fn settle(&mut self, task: u32, b: u32) {
+        let t = std::time::Instant::now();
+        for (_, _, cb) in self.flying.iter().filter(|(t, used, _)| *t == task && used.contains(&b)) {
+            crate::timeline(format_args!("wait settle {task}:{b}"));
+            let _ = cb.wait_until_completed();
+            crate::timeline(format_args!("waited"));
+        }
+        crate::objects::spent(&WAIT_NS, t);
     }
 
     /// An exec the GPU has finished: what it wrote goes back to the guest's pages (what it writes,
@@ -564,6 +590,10 @@ impl Replay {
                 continue;
             }
             if let Some(s) = self.objects.surfaces.get_mut(&m) {
+                // Told done early, the guest may have mapped another surface in its place: that one's pages are not its.
+                if f.unseen && !s.scanout {
+                    continue;
+                }
                 s.copy_out();
             }
         }
@@ -635,6 +665,7 @@ impl Replay {
         let mut blit: Option<BlitCommandEncoder> = None;
         let mut sync_after = false;
         self.synced_buffers = synced_buffers;
+        self.objects.touched.clear();
         // Fallback sync if the caller passed empty lists (e.g. unit tests calling Replay::exec directly).
         if synced_surfaces.is_empty() && self.synced_buffers.is_empty() {
             for &(r, _) in &res {
@@ -725,6 +756,7 @@ impl Replay {
                 o.host_valid = true;
                 if !stale {
                     o.guest_copy_in();
+                    self.objects.touched.insert(r);
                     fill = true;
                 }
             }
@@ -992,11 +1024,20 @@ impl Replay {
         let t = std::time::Instant::now();
         let r = cb.commit();
         prof::add(prof::PHASE + 4, t);
+        let failed = r.is_err();
         self.note("commit", r);
-        let used_buffers = std::mem::take(&mut self.synced_buffers);
+        let mut used_buffers = std::mem::take(&mut self.objects.touched);
+        used_buffers.extend(self.synced_buffers.drain(..));
+        self.flying.clear();
         let out_ranges = std::mem::take(&mut self.blit_ranges);
         let out_kernel = std::mem::take(&mut self.kernel_outs);
-        Some(InFlight { cb, target: std::mem::take(&mut self.first_target), exec: self.counts.execs, draws: self.counts.draws - self.at_start.0, passes: self.counts.passes - self.at_start.1, task, out_objects, out_surfaces, out_buffers, out_ranges, out_kernel, used_surfaces: synced_surfaces, used_buffers, dumped: self.dump.is_some(), made: self.objects.stats.texture_bytes })
+        let unseen = out_objects.is_empty() && out_buffers.is_empty() && out_ranges.is_empty() && out_kernel.is_empty() && !self.unflagged
+            && !crate::objects::DIRECT.load(std::sync::atomic::Ordering::Relaxed)
+            && out_surfaces.iter().all(|m| self.objects.surfaces.get(m).is_some_and(|s| s.scanout && !crate::objects::scanout_sync()));
+        if failed {
+            return None; // never queued: waiting for it would not end
+        }
+        Some(InFlight { cb, retired: Vec::new(), unseen, target: std::mem::take(&mut self.first_target), exec: self.counts.execs, draws: self.counts.draws - self.at_start.0, passes: self.counts.passes - self.at_start.1, task, out_objects, out_surfaces, out_buffers, out_ranges, out_kernel, used_surfaces: synced_surfaces, used_buffers: std::sync::Arc::new(used_buffers), dumped: self.dump.is_some(), made: self.objects.stats.texture_bytes })
     }
 
     /// Writes what the GPU holds of an object back to its guest pages (the guest's synchronize).
@@ -1878,6 +1919,7 @@ impl Replay {
                 // where to write the tile size: {buffer ref, offset}
                 let (w, h) = (e.tile_width().unwrap_or(0) as u16, e.tile_height().unwrap_or(0) as u16);
                 let off = r.u64(4);
+                self.settle(task, r.u32(0));
                 if let Some(o) = self.objects.get(task, r.u32(0)) {
                     write_guest(o, off, &[w.to_le_bytes(), h.to_le_bytes()].concat());
                 }
