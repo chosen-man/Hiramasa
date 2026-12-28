@@ -64,8 +64,9 @@ final class SessionMenu {
     }
 
     /** {@code above}: pixels at the bottom the keyboard and key bar cover; {@code canFit}: the Mac's screen
-     *  follows the window (with a fixed size, "Fit screen" has nothing to do and is greyed). */
-    void show(String name, long startedAt, boolean running, int touchMode, int above, boolean canFit, Actions act) {
+     *  follows the window (with a fixed size, "Fit screen" has nothing to do and is greyed); {@code hint}: a line under
+     *  the title, or null. */
+    void show(String name, long startedAt, boolean running, int touchMode, int above, boolean canFit, String hint, Actions act) {
         hide();
         shade = new FrameLayout(a);
         shade.setBackgroundColor(0x40000000);
@@ -87,6 +88,11 @@ final class SessionMenu {
         status = Ui.tnum(Ui.text(a, a.getString(running ? R.string.menu_running : R.string.menu_stopped), 14, Ui.DIM));
         status.setPadding(Ui.dp(a, 12), 0, Ui.dp(a, 12), Ui.dp(a, 16));
         panel.addView(status);
+        if (hint != null) {
+            TextView t = Ui.text(a, hint, 14, Ui.TEXT);
+            t.setPadding(Ui.dp(a, 12), 0, Ui.dp(a, 12), Ui.dp(a, 16));
+            panel.addView(t);
+        }
 
         int touchIcon = touchMode == Machines.TOUCH_TRACKPAD ? R.drawable.ic_trackpad : R.drawable.ic_pointer;
         String touchLabel = a.getString(Machines.touchLabelRes(touchMode));

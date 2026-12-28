@@ -300,6 +300,7 @@
     <string name="home_suspended_badge">已挂起</string>
     <string name="home_resume">恢复</string>
     <string name="home_suspended_updated">此 Mac 挂起后，Hiramasa 已更新。如果无法恢复，将会正常启动，未保存的数据将会丢失。</string>
+    <string name="home_restart_once">如果已完成 macOS 设置，请重新启动一次（苹果菜单 &gt;“重新启动”）。在此之前，设置助理残留的程序会拖慢运行速度。</string>
     <string name="settings_discard_suspended">丢弃挂起状态</string>
     <string name="dialog_discard_suspended_title">要丢弃挂起状态吗？</string>
     <string name="dialog_discard_suspended_message">下次将会正常启动 Mac。macOS 中未保存的数据将会丢失。</string>

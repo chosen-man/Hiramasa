@@ -18,6 +18,8 @@ final class Machines {
     static final String ROM = "AVPBooter.vmapple2.bin";
     /** In a Mac's folder: the macOS installed on it, by name (NewMacActivity writes it when the install ends). */
     static final String INSTALLED = "installed";
+    /** In a new Mac's folder until macOS has been restarted after its first run ("new", then "set up"). */
+    private static final String FIRST_RUN = "first-run";
 
     /** In a suspended Mac's folder: the whole Mac as it stood (the engine's), and what it ran with (the app's). */
     static final String STATE = "suspended.state", STATE_INFO = "suspended.info";
@@ -78,6 +80,30 @@ final class Machines {
         /** The kernel's command line additions: its log on the UART always; verbose boot if set. */
         String bootArgs() {
             return verboseBoot ? "serial=3 -v" : "serial=3";
+        }
+
+        /**
+         * macOS is in its first run, the one with Setup Assistant. The assistant's own user stays logged in until a
+         * restart, and its audioaccessoryd and the user's take the Bluetooth audio service from each other without end:
+         * 1.5 to 2 CPUs' worth of work (27.3.1, seen 2026-12-28).
+         */
+        boolean firstRun() {
+            return "set up".equals(firstRunState());
+        }
+
+        private String firstRunState() {
+            try {
+                return new String(Files.readAllBytes(new File(dir, FIRST_RUN).toPath()), StandardCharsets.UTF_8).trim();
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
+        /** macOS starts (it does not go on from a suspended state). */
+        void starts() {
+            String s = firstRunState();
+            if ("new".equals(s)) setFirstRun(dir, "set up");
+            else if (!s.isEmpty()) new File(dir, FIRST_RUN).delete();
         }
 
         /** The macOS it has (the "installed" file in its folder), or null. */
@@ -141,6 +167,13 @@ final class Machines {
             } catch (Exception e) {
                 return null;
             }
+        }
+    }
+
+    static void setFirstRun(File dir, String s) {
+        try {
+            Files.write(new File(dir, FIRST_RUN).toPath(), s.getBytes(StandardCharsets.UTF_8));
+        } catch (Exception ignored) { // only a hint
         }
     }
 

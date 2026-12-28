@@ -300,6 +300,7 @@
     <string name="home_suspended_badge">Suspended</string>
     <string name="home_resume">Resume</string>
     <string name="home_suspended_updated">Hiramasa was updated after this Mac was suspended. If it cannot resume, it will start normally and unsaved work will be lost.</string>
+    <string name="home_restart_once">If you have finished setting up macOS, restart it once (Apple menu &gt; Restart). Programs left over from Setup Assistant slow it down until then.</string>
     <string name="settings_discard_suspended">Discard suspended state</string>
     <string name="dialog_discard_suspended_title">Discard suspended state?</string>
     <string name="dialog_discard_suspended_message">The Mac will start normally next time. Unsaved work in macOS will be lost.</string>

@@ -10,6 +10,8 @@ $repo=Split-Path -Parent $here
 #   HAYATE_KEYS           where the signing key is kept (made there on the first build)
 # HAYATE_RELEASE=1: a release build (not debuggable, no debugging intents from other apps, no m2v
 # bridge); HAYATE_VERSION_CODE / HAYATE_VERSION_NAME: its version (default 21 / 0.3.0).
+# HAYATE_RELEASE=test: not debuggable either, but adb can start and drive the Mac: what only a release app may not do
+# (its other processes' /proc, for one) shows nowhere else. Never for others.
 $dev=Split-Path -Parent $repo
 $tools=if($env:HAYATE_ANDROID_TOOLS){$env:HAYATE_ANDROID_TOOLS}else{Join-Path $dev 'fold-display\tools'}
 $bundledJdk=Join-Path $tools 'jdk'
@@ -88,9 +90,11 @@ if($release){
   # intents (keys, power, resize, an env extra) that any other app could send it.
   $m=[IO.File]::ReadAllText($manifest)
   $m=$m.Replace('android:debuggable="true"','android:debuggable="false"')
-  $m=[Regex]::Replace($m,'(android:name="\.MainActivity"\s+)android:exported="true"','${1}android:exported="false"')
-  $m=[Regex]::Replace($m,'\s*<!-- Debugging: keys[^>]*-->\s*<intent-filter>\s*<action android:name="dev\.hayate\.android\.KEY" />[\s\S]*?</intent-filter>','')
-  if($m.Contains('debuggable="true"') -or $m.Contains('dev.hayate.android.KEY')){ throw 'release manifest: debugging left in' }
+  if($env:HAYATE_RELEASE -ne 'test'){
+    $m=[Regex]::Replace($m,'(android:name="\.MainActivity"\s+)android:exported="true"','${1}android:exported="false"')
+    $m=[Regex]::Replace($m,'\s*<!-- Debugging: keys[^>]*-->\s*<intent-filter>\s*<action android:name="dev\.hayate\.android\.KEY" />[\s\S]*?</intent-filter>','')
+    if($m.Contains('debuggable="true"') -or $m.Contains('dev.hayate.android.KEY')){ throw 'release manifest: debugging left in' }
+  }
   $manifest=Join-Path $out 'AndroidManifest.xml'
   [IO.File]::WriteAllText($manifest,$m)
 }

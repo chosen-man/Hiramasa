@@ -300,6 +300,7 @@
     <string name="home_suspended_badge">中断中</string>
     <string name="home_resume">再開</string>
     <string name="home_suspended_updated">この Mac の中断後に Hiramasa がアップデートされました。再開できない場合は通常起動し、macOS の未保存データは失われます。</string>
+    <string name="home_restart_once">macOS の初期設定が終わったら、一度再起動してください（Apple メニュー &gt;「再起動」）。それまでは、設定アシスタントのプログラムが残っているため動作が遅くなります。</string>
     <string name="settings_discard_suspended">中断した状態を破棄</string>
     <string name="dialog_discard_suspended_title">中断した状態を破棄しますか？</string>
     <string name="dialog_discard_suspended_message">次回は通常起動します。macOS の未保存データは失われます。</string>

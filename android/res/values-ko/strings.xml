@@ -300,6 +300,7 @@
     <string name="home_suspended_badge">일시 중단됨</string>
     <string name="home_resume">재개</string>
     <string name="home_suspended_updated">이 Mac을 일시 중단한 후 Hiramasa가 업데이트되었습니다. 재개하지 못하면 정상적으로 시작되며 저장되지 않은 데이터가 유실됩니다.</string>
+    <string name="home_restart_once">macOS 설정을 마쳤다면 한 번 재시동하세요(Apple 메뉴 &gt; 재시동). 그전까지는 설정 지원에서 남은 프로그램 때문에 속도가 느려집니다.</string>
     <string name="settings_discard_suspended">일시 중단 상태 삭제</string>
     <string name="dialog_discard_suspended_title">일시 중단 상태를 삭제하시겠습니까?</string>
     <string name="dialog_discard_suspended_message">다음에는 Mac이 정상적으로 시작됩니다. macOS의 저장되지 않은 데이터가 유실됩니다.</string>

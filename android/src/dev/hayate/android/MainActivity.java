@@ -85,6 +85,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
     private TextView suspendTitle;
     private long suspendingSince;
     private boolean resumeSeen;
+    private static boolean startCounted; // once in this process: the activity may be made again
 
     private final Runnable pendingResize = this::applyAdaptiveResize;
 
@@ -612,6 +613,8 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
     private void afterResume() {
         resumeSeen = true;
         int r = Native.resumed();
+        if (r != 1 && !startCounted) mac.starts();
+        startCounted = true;
         if (r == 0) return;
         if (!mac.suspended()) new File(mac.dir, Machines.STATE_INFO).delete();
         if (r == 2) android.widget.Toast.makeText(this, R.string.resume_refused, android.widget.Toast.LENGTH_LONG).show();
@@ -773,7 +776,8 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         wakeControls();
         int above = imeBottom + (keyBar.getVisibility() == View.VISIBLE ? keyBar.getHeight() : 0);
         boolean canFit = mac != null && mac.adaptiveDisplay && mac.screen != Machines.SCREEN_WIDE;
-        sessionMenu.show(name, startedAt, !ended && Native.running(), display.mode, above, canFit, new SessionMenu.Actions() {
+        sessionMenu.show(name, startedAt, !ended && Native.running(), display.mode, above, canFit,
+            mac != null && mac.firstRun() ? getString(R.string.home_restart_once) : null, new SessionMenu.Actions() {
             @Override
             public void keyboard() {
                 display.toggleKeyboard();

@@ -231,6 +231,7 @@ public final class HomeActivity extends Activity {
             Machines.Suspended s = Machines.Suspended.read(m);
             if (s == null || s.appUpdated != Machines.appUpdated(this)) note(c, getString(R.string.home_suspended_updated), Ui.DIM);
         }
+        if ((isRunning || suspended) && m.firstRun()) note(c, getString(R.string.home_restart_once), Ui.DIM);
 
         // The buttons stand on the card's lower edge, also beside a taller card.
         c.addView(new View(this), new LinearLayout.LayoutParams(1, in, 1));

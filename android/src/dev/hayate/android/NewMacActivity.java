@@ -655,6 +655,7 @@ public final class NewMacActivity extends Activity {
                     + (step >= 2 ? " · " + c.getString(R.string.inst_progress_detail, (int) (p * 100), min) : " · " + c.getString(R.string.inst_minutes, min)), left);
             }
             Files.write(new File(dir, Machines.INSTALLED).toPath(), j.release.name().getBytes(StandardCharsets.UTF_8));
+            Machines.setFirstRun(dir, "new");
             j.vkTooOld = GpuDrivers.systemDriverTooOld();
             Machines.deleteTree(new File(dir, "restore"));
             Machines.installingFile(c).delete();
