@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/images/hamachi-icon.svg" width="128" alt="Hiramasa icon"></p>
+<p align="center"><img src="docs/images/hiramasa-icon.svg" width="128" alt="Hiramasa icon"></p>
 
 # Hiramasa 🍣
 
