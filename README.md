@@ -6,7 +6,7 @@ Hiramasa runs real Apple silicon macOS on an Android phone or tablet. You instal
 
 <a id="video"></a>
 
-**[▶ Watch the film (86 seconds, MP4)](https://github.com/ushiushim0/Hiramasa/releases/download/v0.3.0/Hiramasa-0.3.0.mp4)**
+https://github.com/user-attachments/assets/684f8c22-06dd-4b64-a617-2c1bba292e21
 
 macOS 27 on a Galaxy Z Fold7, and the same work in 0.2.0 and 0.3.0 side by side. The first part of the app comparison is shown at double speed, and suspending is shortened.
 
