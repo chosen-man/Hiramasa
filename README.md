@@ -6,9 +6,9 @@ Hiramasa runs real Apple silicon macOS on an Android phone or tablet. You instal
 
 <a id="video"></a>
 
-https://github.com/user-attachments/assets/dbb5d697-b6c6-4499-8644-3d547b0466fb
+**[▶ Watch the film (86 seconds, MP4)](https://github.com/ushiushim0/Hiramasa/releases/download/v0.3.0/Hiramasa-0.3.0.mp4)**
 
-macOS 27 on a Galaxy Z Fold7. The cold start is shown at 5× speed and suspending at 4×; nothing else is sped up.
+macOS 27 on a Galaxy Z Fold7, and the same work in 0.2.0 and 0.3.0 side by side. The first part of the app comparison is shown at double speed, and suspending is shortened.
 
 It isn't limited to the newest flagships. Any Android 13 device with an ARMv8.2 CPU and a Vulkan 1.2 GPU is a target, which covers most phones and tablets from 2018 on (see [Which devices](#which-devices)).
 
@@ -129,7 +129,7 @@ Hiramasa is built on these open-source projects (details in [THIRD_PARTY_NOTICES
 
 **Hiramasa** は、Android のスマホやタブレットで本物の Apple シリコン版 macOS を動かすアプリです。macOS はアプリ内から Apple のサーバー経由で直接インストールでき、GPU アクセラレーションも効きます。Safari で Web を見たり、YouTube やマップを開いたりといったことが手元のスマホでできます。
 
-動いている様子は[上の動画](#video)で見られます（Galaxy Z Fold7 と macOS 27。通常の起動は 5 倍速、サスペンドは 4 倍速で、ほかは早送りなし）。
+動いている様子は[上の動画](#video)で見られます（Galaxy Z Fold7 で動く macOS 27。0.2.0 と 0.3.0 の速さの比較もあります。アプリの比較の前半は 2 倍速で、中断の待ち時間は短くしてあります）。
 
 最新のハイエンド機だけが対象ではありません。ARMv8.2 以降の CPU と Vulkan 1.2 対応の GPU を積んだ Android 13 以降の端末なら対象になります。2018 年ごろ以降のスマホやタブレットの多くがこれに当てはまります（[対応端末](#対応端末)）。
 
